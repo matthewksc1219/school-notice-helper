@@ -24,6 +24,10 @@ body{margin:0;background:var(--bg);color:var(--ink);
 body.fs-s{--fs:16px} body.fs-m{--fs:18px} body.fs-l{--fs:21px}
 body.contrast{--bg:#ffffff;--surface:#ffffff;--ink:#000000;--muted:#222222;--brand:#004d3d;--brand-dark:#00382c;--accent:#9a4a00;--line:#555555;--warn-bg:#fff8e1;--shadow:none}
 body.reduce-motion *{transition:none!important;animation:none!important}
+.ad-slot{border:2px dashed var(--line);border-radius:var(--radius);padding:18px 20px;margin:22px 0;background:var(--surface);text-align:center}
+.ad-slot .ad-label{font-size:.8em;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.ad-slot .ad-body{margin:8px 0;color:var(--muted)}
+body.fs-l .ad-slot,body.contrast .ad-slot,body.reduce-motion .ad-slot,body.no-ads .ad-slot{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
 .wrap{max-width:880px;margin:0 auto;padding:20px 18px 64px}
@@ -326,6 +330,15 @@ body.contrast .provider-card a{color:#000}
     <p class="privacy" data-i18n="installNote">通告同子女資料只存你部裝置，唔會因為係 WebApp 就上傳。相片 OCR／PDF 引擎首次用要網絡下載，之後快取離線可用；下載唔到會誠實提示改貼文字。</p>
   </section>
 
+  <section class="ad-slot" id="adSlot" aria-label="廣告示範位">
+    <div class="ad-label" data-i18n="adLabel">廣告・示範位</div>
+    <p class="ad-body" data-i18n="adBody">免費版廣告位（示範，未接真廣告）。付費版冇廣告，仲有進階功能。</p>
+    <div class="btn-row" style="justify-content:center">
+      <button type="button" class="btn btn-ghost btn-small" id="adCloseBtn" data-i18n="adClose">關閉廣告位</button>
+      <label class="checkline"><input type="checkbox" id="noAdsToggle"> <span data-i18n="adPaidToggle">付費版去廣告（預覽開關，未收款）</span></label>
+    </div>
+  </section>
+
   <footer data-i18n="footerNote">學校通告家長助手 v1.0.0 · 本機處理 · 真離線可用 · 結果請以學校通告原文為準</footer>
 </div>
 <div id="printArea" aria-hidden="true"></div>
@@ -340,6 +353,7 @@ appSub:"貼上學校通告，即刻整理好日期、要帶物品、費用同回
 modeSimple:"一般模式", modeAdvanced:"進階模式",
 fontSmall:"小字", fontMed:"中字", fontLarge:"大字",
 contrast:"高對比", reduceMotion:"減少動畫",
+adLabel:"廣告・示範位", adBody:"免費版廣告位（示範，未接真廣告）。付費版冇廣告，仲有進階功能。", adClose:"關閉廣告位", adPaidToggle:"付費版去廣告（預覽開關，未收款）",
 childLabel:"邊位小朋友？", childSub:"揀咗小朋友，之後嘅通告會用佢嘅顏色記低，唔會撈亂。",
 childNamePh:"小朋友名字（例如：小明）", addChildConfirm:"加呢位小朋友", addChild:"＋ 加小朋友",
 removeChild:"移除", childAdded:"已加入小朋友檔案。",
@@ -460,6 +474,7 @@ appSub:"贴上学校通告，马上整理好日期、要带物品、费用和回
 modeSimple:"一般模式", modeAdvanced:"进阶模式",
 fontSmall:"小字", fontMed:"中字", fontLarge:"大字",
 contrast:"高对比", reduceMotion:"减少动画",
+adLabel:"广告・示范位", adBody:"免费版广告位（示范，未接真广告）。付费版没广告，还有进阶功能。", adClose:"关闭广告位", adPaidToggle:"付费版去广告（预览开关，未收款）",
 childLabel:"哪位小朋友？", childSub:"选好小朋友，之后的通告会用他的颜色记录，不会混淆。",
 childNamePh:"小朋友名字（例如：小明）", addChildConfirm:"加入这位小朋友", addChild:"＋ 加小朋友",
 removeChild:"移除", childAdded:"已加入小朋友档案。",
@@ -580,6 +595,7 @@ appSub:"Paste a school notice and instantly organise the date, items to bring, f
 modeSimple:"Simple mode", modeAdvanced:"Advanced mode",
 fontSmall:"Small", fontMed:"Medium", fontLarge:"Large",
 contrast:"High contrast", reduceMotion:"Reduce motion",
+adLabel:"Ad · Demo slot", adBody:"Free-version ad slot (demo only, no real ads connected). The paid version removes ads and adds advanced features.", adClose:"Close ad slot", adPaidToggle:"Paid version: no ads (preview toggle, no payment taken)",
 childLabel:"Which child?", childSub:"Pick a child and notices will be colour-tagged for them, so nothing gets mixed up.",
 childNamePh:"Child's name (e.g. Ming)", addChildConfirm:"Add this child", addChild:"+ Add child",
 removeChild:"Remove", childAdded:"Child profile added.",
@@ -1031,7 +1047,7 @@ function parseAIExtract(text){
 
 /* ===== 介面邏輯 / UI logic ===== */
 var LS={lang:"snh_lang",mode:"snh_mode",fs:"snh_fs",contrast:"snh_contrast",motion:"snh_motion",
-        children:"snh_children",activeChild:"snh_active_child",records:"snh_records"};
+        children:"snh_children",activeChild:"snh_active_child",records:"snh_records",noAds:"snh_no_ads",adClosed:"snh_ad_closed"};
 function lsGet(k,def){try{var v=localStorage.getItem(k);return v===null?def:JSON.parse(v);}catch(e){return def;}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function $(id){return document.getElementById(id);}
@@ -1078,6 +1094,9 @@ function applySettings(){
   document.body.classList.toggle("reduce-motion",mo);
   $("contrastBtn").setAttribute("aria-pressed",c?"true":"false");
   $("motionBtn").setAttribute("aria-pressed",mo?"true":"false");
+  var noAds=!!lsGet(LS.noAds,false)||!!lsGet(LS.adClosed,false);
+  document.body.classList.toggle("no-ads",noAds);
+  var nt=$("noAdsToggle"); if(nt) nt.checked=!!lsGet(LS.noAds,false);
 }
 function showStep(n){
   [1,2,3].forEach(function(i){
@@ -1480,6 +1499,8 @@ function init(){
   });
   $("contrastBtn").addEventListener("click",function(){lsSet(LS.contrast,!lsGet(LS.contrast,false));applySettings();});
   $("motionBtn").addEventListener("click",function(){lsSet(LS.motion,!lsGet(LS.motion,false));applySettings();});
+  $("adCloseBtn").addEventListener("click",function(){lsSet(LS.adClosed,true);applySettings();});
+  $("noAdsToggle").addEventListener("change",function(){lsSet(LS.noAds,this.checked);if(!this.checked)lsSet(LS.adClosed,false);applySettings();});
 
   $("childForm").addEventListener("submit",function(ev){
     ev.preventDefault();

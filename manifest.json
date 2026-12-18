@@ -59,13 +59,13 @@
     },
     {
       "path": "index.html",
-      "bytes": 111348,
-      "sha256": "b630fc66eb31d832c33cefd4a3157a52b23510b1ac7e3a0acedacae82c75f741"
+      "bytes": 113572,
+      "sha256": "69d0b2c85fbd449026f9b626c4fb91809a05b0a0bdf1782c9209ba7f4b05a766"
     },
     {
       "path": "manifest.json",
       "bytes": 3224,
-      "sha256": "592e0b7b9ea2cf4d02bc605f3357e7ea8e8e1b1f83026edb71665a45ca393128"
+      "sha256": "bb0b1b71b30c56ea46e8290838ba35de0a5224316ea87ebb241ce06b1e971882"
     },
     {
       "path": "manifest.webmanifest",
@@ -84,8 +84,8 @@
     },
     {
       "path": "tests/run-tests.js",
-      "bytes": 13528,
-      "sha256": "998a9de3807a9d6ef97731116852edc6e764ff90c29884e99736734c73d4f453"
+      "bytes": 13981,
+      "sha256": "348727a2f97675a7be996d0c4ee537eec7f9a8e030a23be8bd7a760f648c9e12"
     },
     {
       "path": "tests/screenshots.py",
@@ -104,8 +104,8 @@
     },
     {
       "path": "自動化報告.md",
-      "bytes": 395,
-      "sha256": "ff11e1ac14e18e4109efc5829ddf727d05d1796391431f64b589a396fe772536"
+      "bytes": 396,
+      "sha256": "8681680f8ba46b19a89010b3182f9e86840b9a2efda35e5a0ea63766be7e826c"
     }
   ]
 }
