@@ -1,0 +1,111 @@
+{
+  "app": "school-notice-helper",
+  "version": "1.0.0",
+  "files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "bytes": 284,
+      "sha256": "ca4ba18f99c840351ca5e852715f09c4a3ab6663d92250b89ceca8bbf3b6327a"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 39,
+      "sha256": "59b55ca3f8732a6843c5759164740e7b3d87fb77d2a98f07106eb2b3800e8873"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 1532,
+      "sha256": "ff188ee9817f4a8baf5be0f51e45189b62b0a39289809c5e2106f2c178f177a9"
+    },
+    {
+      "path": "LICENSE.md",
+      "bytes": 379,
+      "sha256": "e19663558ae3b7d26961c6332c181b1f7c93abb0a49e1f7f2f426f8ccef526cf"
+    },
+    {
+      "path": "README.en.md",
+      "bytes": 1946,
+      "sha256": "60cc43b96b2b847a16c33fb6f83765ec38aa2a9c7f8f97a0922e8b1613e0bd84"
+    },
+    {
+      "path": "README.md",
+      "bytes": 5364,
+      "sha256": "ab19c30f22717361075016b96584790a861dcf3fa2790697b945a04fc9a5b2ab"
+    },
+    {
+      "path": "README.zh-CN.md",
+      "bytes": 1599,
+      "sha256": "07f84b0aa96388664ea0bac8c86bf11588c3328fe4ccd72c938702b5ab788cbe"
+    },
+    {
+      "path": "docs/上載平台建議.md",
+      "bytes": 1696,
+      "sha256": "2b322fb4c8cfd3d299cba1f42e549fc841a44ff343086f5266b38088e5bc9ff2"
+    },
+    {
+      "path": "docs/產品比較.md",
+      "bytes": 7266,
+      "sha256": "fc49712fbc798cccdea759b528d1584cf6d024504a396a6ccbfd2713668b21df"
+    },
+    {
+      "path": "docs/私隱說明.md",
+      "bytes": 3407,
+      "sha256": "961262a4b1a898efd9fe4cc019b31f8870f636d3a8d6c52553aee4be1d42f0d5"
+    },
+    {
+      "path": "icon.svg",
+      "bytes": 568,
+      "sha256": "14034051814d9f67b705a527459a4bfc25052d48b956068619407efdbe1cf923"
+    },
+    {
+      "path": "index.html",
+      "bytes": 105525,
+      "sha256": "a4036cada2e3818c75f63f7f3732f9c838a38465f9fcd180ddff308ba2969696"
+    },
+    {
+      "path": "manifest.json",
+      "bytes": 3224,
+      "sha256": "c600a99a18374ac3c799edd24b9ac3f099f129e4d978ae8e3c4417a2ce8ac0ce"
+    },
+    {
+      "path": "manifest.webmanifest",
+      "bytes": 493,
+      "sha256": "52809b7aae3765dcef4f233332e712a32ce630f4d75bcf1ec4f0aa44fcd7bb52"
+    },
+    {
+      "path": "scripts/automate.py",
+      "bytes": 2842,
+      "sha256": "bb8874ef9060a2e9572549053fd3e9c29ceb97d8eec32f0f45097792bd7111bc"
+    },
+    {
+      "path": "sw.js",
+      "bytes": 1008,
+      "sha256": "a9b817255ecd2c37255c30f02ff70b7499621663d0c03445d1798ded06e64eeb"
+    },
+    {
+      "path": "tests/run-tests.js",
+      "bytes": 12977,
+      "sha256": "0fcef0b71ec28415e10bac5fccfb7115d6df7a8c6284d7cdfff7ddd2f1fc9c6a"
+    },
+    {
+      "path": "tests/screenshots.py",
+      "bytes": 3412,
+      "sha256": "58fcd4e1fa7c0257bca648e1e21e2dc5d0d28a2ef528733d44fa355785afe1be"
+    },
+    {
+      "path": "測試報告.md",
+      "bytes": 2520,
+      "sha256": "c4c0dcd16619eea659473fdff1c73c744a079a1a9cc20d528763b090135e9a42"
+    },
+    {
+      "path": "產品比較.md",
+      "bytes": 7266,
+      "sha256": "fc49712fbc798cccdea759b528d1584cf6d024504a396a6ccbfd2713668b21df"
+    },
+    {
+      "path": "自動化報告.md",
+      "bytes": 395,
+      "sha256": "f793f90c0aadee5e4bb491bf1554d33d9a6b7dcaaf2d8d525e8f07d9b1552793"
+    }
+  ]
+}

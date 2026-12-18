@@ -1,0 +1,14 @@
+{
+  "name": "學校通告家長助手 School Notice Helper",
+  "short_name": "通告助手",
+  "description": "貼上學校通告，本機整理日期、物品、費用與回條期限。On-device school notice helper for parents.",
+  "lang": "zh-Hant",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fdf6ec",
+  "theme_color": "#0e6e5c",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

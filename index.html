@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>學校通告家長助手 School Notice Helper</title>
+<meta name="theme-color" content="#0e6e5c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="description" content="貼上學校通告，本機即時整理日期、物品、費用與回條期限。Local-only school notice helper for parents.">
+<style>
+:root{
+  --bg:#fdf6ec; --surface:#ffffff; --ink:#2b2118; --muted:#6f6154;
+  --brand:#0e6e5c; --brand-dark:#0a5446; --accent:#e8833a; --accent-soft:#fdeeda;
+  --line:#ead9c4; --ok:#1c7c4d; --warn:#b3540a; --warn-bg:#fff3e2; --bad:#b3261e;
+  --radius:20px; --shadow:0 6px 24px rgba(90,60,20,.10);
+  --fs:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"PingFang HK","PingFang TC","Microsoft JhengHei","Noto Sans TC","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:var(--fs);line-height:1.65}
+body.fs-s{--fs:16px} body.fs-m{--fs:18px} body.fs-l{--fs:21px}
+body.contrast{--bg:#ffffff;--surface:#ffffff;--ink:#000000;--muted:#222222;--brand:#004d3d;--brand-dark:#00382c;--accent:#9a4a00;--line:#555555;--warn-bg:#fff8e1;--shadow:none}
+body.reduce-motion *{transition:none!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:880px;margin:0 auto;padding:20px 18px 64px}
+header.hero{background:linear-gradient(135deg,var(--brand),var(--brand-dark));color:#fff;
+  border-radius:28px;padding:34px 30px 28px;box-shadow:var(--shadow);margin-bottom:22px}
+header.hero h1{margin:0 0 6px;font-size:1.9em;line-height:1.25;letter-spacing:.02em}
+header.hero p{margin:0;opacity:.92;font-size:.98em;max-width:34em}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 2px}
+.toolbar .spacer{flex:1}
+.seg{display:inline-flex;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--ink);font:inherit;font-size:.9em;
+  padding:8px 16px;border-radius:999px;cursor:pointer;min-height:44px}
+.seg button[aria-pressed="true"]{background:var(--brand);color:#fff;font-weight:700}
+body.contrast .seg button[aria-pressed="true"]{background:#000}
+.chip-btn{background:var(--surface);border:2px solid var(--line);color:var(--ink);font:inherit;
+  font-size:.9em;padding:8px 16px;border-radius:999px;cursor:pointer;min-height:44px}
+.chip-btn[aria-pressed="true"]{border-color:var(--brand);background:var(--accent-soft);font-weight:700}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:28px;margin-bottom:22px}
+.panel h2{margin:0 0 6px;font-size:1.35em}
+.panel .sub{color:var(--muted);margin:0 0 18px;font-size:.95em}
+.steps{display:flex;gap:8px;margin:6px 2px 20px;flex-wrap:wrap}
+.step{flex:1;min-width:140px;display:flex;align-items:center;gap:10px;background:var(--surface);
+  border:2px solid var(--line);border-radius:16px;padding:12px 16px;color:var(--muted);font-weight:600}
+.step .num{width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:var(--line);color:var(--ink);
+  display:grid;place-items:center;font-weight:800}
+.step.active{border-color:var(--brand);color:var(--ink)}
+.step.active .num{background:var(--brand);color:#fff}
+.step.done .num{background:var(--ok);color:#fff}
+label.flabel{display:block;font-weight:700;margin:18px 0 8px}
+textarea,input[type="text"],input[type="date"],input[type="time"],input[type="search"],select{
+  width:100%;font:inherit;color:var(--ink);background:var(--surface);
+  border:2px solid var(--line);border-radius:14px;padding:14px 16px}
+textarea{min-height:190px;resize:vertical;line-height:1.7}
+textarea:focus,input:focus,select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:700;
+  border-radius:16px;border:2px solid transparent;cursor:pointer;min-height:56px;padding:14px 26px;
+  transition:transform .12s ease,background .12s ease;text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--brand);color:#fff;font-size:1.12em;width:100%;margin-top:22px}
+.btn-primary:hover{background:var(--brand-dark)}
+.btn-accent{background:var(--accent);color:#fff}
+body.contrast .btn-accent{background:#7a3c00}
+.btn-ghost{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.btn-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.btn-row .btn{flex:1;min-width:180px}
+.btn-small{min-height:44px;padding:8px 18px;font-size:.92em;border-radius:12px}
+.hint{background:var(--accent-soft);border:1px dashed var(--accent);border-radius:14px;
+  padding:14px 18px;margin-top:16px;font-size:.94em}
+body.contrast .hint{background:#fff;border:2px solid #000}
+.hint b{color:var(--warn)}
+body.contrast .hint b{color:#000}
+.upload-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
+#imgPreview{max-width:100%;max-height:320px;border-radius:14px;border:1px solid var(--line);margin-top:14px;display:none}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}
+@media (max-width:640px){.field-grid{grid-template-columns:1fr}header.hero{padding:26px 22px}}
+.field .flabel{margin-top:14px}
+.badge{display:inline-block;font-size:.72em;font-weight:700;border-radius:999px;padding:2px 10px;vertical-align:middle;margin-left:8px}
+.badge-high{background:#e2f3e8;color:var(--ok)}
+.badge-med{background:var(--warn-bg);color:var(--warn)}
+.badge-low{background:#fdecea;color:var(--bad)}
+body.contrast .badge{border:1.5px solid currentColor;background:#fff}
+.child-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.child-chip{display:inline-flex;align-items:center;gap:9px;background:var(--surface);
+  border:2.5px solid var(--line);border-radius:999px;padding:9px 18px 9px 12px;font:inherit;
+  font-weight:700;cursor:pointer;min-height:48px;color:var(--ink)}
+.child-chip .dot{width:20px;height:20px;border-radius:50%;flex:0 0 20px;border:2px solid rgba(0,0,0,.15)}
+.child-chip[aria-pressed="true"]{border-color:var(--brand);background:var(--accent-soft)}
+.child-form{display:none;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.child-form.open{display:flex}
+.child-form input[type="text"]{width:auto;flex:1;min-width:160px}
+.child-form input[type="color"]{width:56px;height:52px;border:2px solid var(--line);border-radius:12px;background:var(--surface);padding:4px;cursor:pointer}
+.check-list{list-style:none;margin:8px 0;padding:0}
+.check-list li{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border:1.5px solid var(--line);
+  border-radius:14px;margin-bottom:10px;background:var(--surface)}
+.check-list input[type="checkbox"]{width:28px;height:28px;flex:0 0 28px;margin-top:2px;accent-color:var(--brand);cursor:pointer}
+.check-list label{cursor:pointer;flex:1}
+.check-list .done-text{text-decoration:line-through;color:var(--muted)}
+.summary-big{font-size:1.12em;line-height:1.8}
+.summary-big .row{display:flex;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.summary-big .k{font-weight:800;min-width:6.5em;color:var(--brand-dark)}
+body.contrast .summary-big .k{color:#000}
+.hist-item{display:flex;gap:14px;align-items:flex-start;border:1.5px solid var(--line);
+  border-radius:16px;padding:16px 18px;margin-bottom:12px;background:var(--surface)}
+.hist-item .dot{width:18px;height:18px;border-radius:50%;flex:0 0 18px;margin-top:6px;border:2px solid rgba(0,0,0,.15)}
+.hist-item .grow{flex:1;min-width:0}
+.hist-item h3{margin:0 0 2px;font-size:1.05em}
+.hist-item p{margin:0;color:var(--muted);font-size:.92em}
+.tpl-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.msg{border-radius:14px;padding:14px 18px;margin-top:16px;display:none;font-weight:600}
+.msg.show{display:block}
+.msg-ok{background:#e2f3e8;color:var(--ok)}
+.msg-warn{background:var(--warn-bg);color:var(--warn)}
+body.contrast .msg{border:2px solid currentColor;background:#fff}
+.privacy{color:var(--muted);font-size:.94em}
+.danger{color:var(--bad);border-color:var(--bad);background:var(--surface)}
+footer{text-align:center;color:var(--muted);font-size:.88em;padding:10px}
+.adv-only{display:none}
+body.advanced .adv-only{display:block}
+body.advanced .adv-flex{display:flex}
+.adv-flex{display:none}
+.ai-slot{border:1.5px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;background:var(--surface)}
+.ai-slot h3{margin:0 0 8px;font-size:1.02em}
+.ai-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+@media (max-width:640px){.ai-grid{grid-template-columns:1fr}}
+input[type="password"]{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:14px 16px}
+.checkline{display:flex;gap:10px;align-items:center;margin-top:14px;cursor:pointer}
+.checkline input{width:26px;height:26px;accent-color:var(--brand)}
+.provider-card{border:1.5px dashed var(--accent);border-radius:14px;padding:14px 18px;margin-bottom:12px}
+.provider-card a{color:var(--brand-dark);font-weight:700}
+body.contrast .provider-card a{color:#000}
+#printArea{display:none}
+@media print{
+  body{background:#fff;font-size:22px}
+  .wrap>*{display:none!important}
+  #printArea{display:block!important;color:#000;padding:10px}
+  #printArea h1{font-size:32px;margin:0 0 16px}
+  #printArea .row{display:flex;gap:16px;padding:12px 0;border-bottom:1.5px solid #999;font-size:24px;line-height:1.6}
+  #printArea .k{font-weight:800;min-width:6em}
+  #printArea .check{font-size:24px;padding:8px 0}
+}
+</style>
+</head>
+<body class="fs-m">
+<div class="wrap">
+  <header class="hero">
+    <h1 data-i18n="appTitle">學校通告家長助手</h1>
+    <p data-i18n="appSub">貼上學校通告，即刻整理好日期、要帶物品、費用同回條期限。全部喺你部裝置處理，唔上傳、唔使登入。</p>
+  </header>
+
+  <div class="toolbar" role="group" aria-label="settings">
+    <div class="seg" role="group" aria-label="language">
+      <button type="button" data-lang="zh-Hant" aria-pressed="true">繁體</button>
+      <button type="button" data-lang="zh-Hans" aria-pressed="false">简体</button>
+      <button type="button" data-lang="en" aria-pressed="false">English</button>
+    </div>
+    <div class="seg" role="group" aria-label="mode">
+      <button type="button" id="modeSimple" aria-pressed="true" data-i18n="modeSimple">一般模式</button>
+      <button type="button" id="modeAdvanced" aria-pressed="false" data-i18n="modeAdvanced">進階模式</button>
+    </div>
+    <span class="spacer"></span>
+    <div class="seg" role="group" aria-label="font size">
+      <button type="button" data-fs="s" aria-pressed="false" data-i18n="fontSmall">小字</button>
+      <button type="button" data-fs="m" aria-pressed="true" data-i18n="fontMed">中字</button>
+      <button type="button" data-fs="l" aria-pressed="false" data-i18n="fontLarge">大字</button>
+    </div>
+    <button type="button" class="chip-btn" id="contrastBtn" aria-pressed="false" data-i18n="contrast">高對比</button>
+    <button type="button" class="chip-btn" id="motionBtn" aria-pressed="false" data-i18n="reduceMotion">減少動畫</button>
+  </div>
+
+  <section class="panel" aria-labelledby="childH">
+    <h2 id="childH" data-i18n="childLabel">邊位小朋友？</h2>
+    <p class="sub" data-i18n="childSub">揀咗小朋友，之後嘅通告會用佢嘅顏色記低，唔會撈亂。</p>
+    <div class="child-bar" id="childBar"></div>
+    <form class="child-form" id="childForm">
+      <input type="text" id="childName" maxlength="20" data-i18n-ph="childNamePh" placeholder="小朋友名字（例如：小明）" aria-label="child name">
+      <input type="color" id="childColor" value="#e8833a" aria-label="colour">
+      <button type="submit" class="btn btn-accent btn-small" data-i18n="addChildConfirm">加呢位小朋友</button>
+    </form>
+  </section>
+
+  <nav class="steps" aria-label="steps">
+    <div class="step active" id="stepInd1"><span class="num">1</span><span data-i18n="step1">貼通告</span></div>
+    <div class="step" id="stepInd2"><span class="num">2</span><span data-i18n="step2">核對資料</span></div>
+    <div class="step" id="stepInd3"><span class="num">3</span><span data-i18n="step3">提醒清單</span></div>
+  </nav>
+
+  <section class="panel" id="panel1" aria-labelledby="p1h">
+    <h2 id="p1h" data-i18n="step1Title">第一步：貼上通告文字</h2>
+    <p class="sub" data-i18n="step1Sub">將學校通告嘅文字貼喺下面，或者上載相片／PDF 跟住提示做。</p>
+    <label class="flabel" for="noticeText" data-i18n="pasteLabel">通告文字</label>
+    <textarea id="noticeText" data-i18n-ph="pastePh" placeholder="喺度貼上通告全文……"></textarea>
+    <div class="upload-row">
+      <label class="btn btn-ghost btn-small" for="fileInput" data-i18n="uploadLabel">上載相片或 PDF</label>
+      <input type="file" id="fileInput" accept="image/*,.pdf,application/pdf" hidden>
+      <button type="button" class="btn btn-ghost btn-small" id="sampleBtn" data-i18n="sampleBtn">試吓範例通告</button>
+    </div>
+    <img id="imgPreview" alt="">
+    <div class="hint" id="ocrHint">
+      <b data-i18n="ocrTitle">相片／PDF 點處理？</b>
+      <span data-i18n="ocrHint">為咗真離線同私隱，呢度唔會將相片上傳去辨識。你可以用手機相機嘅「文字辨識／複製文字」功能影低通告，再將文字貼返上面；貼完記得對一對原文，辨識未必百分百準確。</span>
+      <div class="upload-row">
+        <button type="button" class="btn btn-ghost btn-small" id="ocrTryBtn" data-i18n="ocrTry">試吓用瀏覽器內置辨識（如果有）</button>
+        <button type="button" class="btn btn-ghost btn-small" id="ocrLibBtn" data-i18n="ocrLibBtn">本機 OCR 辨識相片（首次需下載引擎）</button>
+        <button type="button" class="btn btn-ghost btn-small" id="pdfTextBtn" data-i18n="pdfTextBtn">抽取 PDF 文字（本機）</button>
+      </div>
+      <p id="ocrMsg" aria-live="polite" style="margin:8px 0 0"></p>
+    </div>
+
+    <div class="adv-only" style="margin-top:26px">
+      <h3 data-i18n="templates">通告範本</h3>
+      <p class="sub" data-i18n="templatesSub">撳一個範本填入上面，再改返做你收到嘅內容。</p>
+      <div class="tpl-row">
+        <button type="button" class="chip-btn" data-tpl="tplTripText" data-i18n="tplTrip">旅行範本</button>
+        <button type="button" class="chip-btn" data-tpl="tplExamText" data-i18n="tplExam">考試範本</button>
+        <button type="button" class="chip-btn" data-tpl="tplEventText" data-i18n="tplEvent">活動範本</button>
+        <button type="button" class="chip-btn" data-tpl="tplFeeText" data-i18n="tplFee">繳費範本</button>
+      </div>
+      <label class="flabel" for="batchText" data-i18n="batchLabel">批量貼多張通告</label>
+      <p class="sub" data-i18n="batchSub">每張通告之間用一行「---」分隔，會逐張解析同儲存。</p>
+      <textarea id="batchText" data-i18n-ph="batchPh" placeholder="第一張通告……&#10;---&#10;第二張通告……"></textarea>
+      <button type="button" class="btn btn-ghost" id="batchBtn" style="margin-top:14px" data-i18n="batchBtn">批量解析並儲存</button>
+    </div>
+
+    <div class="msg" id="msg1" aria-live="polite"></div>
+    <button type="button" class="btn btn-primary" id="parseBtn" data-i18n="parseBtn">幫我整理呢張通告 →</button>
+  </section>
+
+  <section class="panel" id="panel2" hidden aria-labelledby="p2h">
+    <h2 id="p2h" data-i18n="step2Title">第二步：核對資料</h2>
+    <p class="sub" data-i18n="step2Sub">下面係自動整理嘅結果，逐欄都可以改。標住「要核對」嘅欄位唔太肯定，請對返通告原文。</p>
+    <div class="field-grid" id="fieldGrid"></div>
+    <div class="msg" id="msg2" aria-live="polite"></div>
+    <div class="btn-row">
+      <button type="button" class="btn btn-ghost" id="backBtn1" data-i18n="backBtn">← 返去改通告</button>
+      <button type="button" class="btn btn-accent" id="confirmBtn" data-i18n="confirmBtn">啱晒，整提醒清單 ✓</button>
+    </div>
+  </section>
+
+  <section class="panel" id="panel3" hidden aria-labelledby="p3h">
+    <h2 id="p3h" data-i18n="step3Title">第三步：提醒清單</h2>
+    <p class="sub" data-i18n="step3Sub">做完一項就勾一項。仲可以加入日曆、列印大字版，或者聽廣東話朗讀。</p>
+    <div class="summary-big" id="summaryBig"></div>
+    <h3 style="margin:24px 0 6px" data-i18n="checklist">要做嘅事</h3>
+    <ul class="check-list" id="checkList"></ul>
+    <div class="btn-row">
+      <button type="button" class="btn btn-accent" id="icsBtn" data-i18n="icsBtn">加入日曆（ICS）</button>
+      <button type="button" class="btn btn-ghost" id="printBtn" data-i18n="printBtn">列印大字版</button>
+      <button type="button" class="btn btn-ghost" id="readBtn" data-i18n="readBtn">廣東話朗讀</button>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn btn-ghost" id="backBtn2" data-i18n="backToCheck">← 返去再核對</button>
+      <button type="button" class="btn btn-primary" id="newBtn" style="width:auto;margin-top:0" data-i18n="newBtn">處理下一張通告</button>
+    </div>
+    <div class="msg" id="msg3" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="histH">
+    <h2 id="histH" data-i18n="history">已儲存通告</h2>
+    <p class="sub" data-i18n="historySub">全部只存喺呢部裝置嘅瀏覽器入面。</p>
+    <div class="adv-only">
+      <label class="flabel" for="searchBox" data-i18n="searchLabel">搜尋紀錄</label>
+      <input type="search" id="searchBox" data-i18n-ph="searchPh" placeholder="打關鍵字搜尋……">
+      <div class="btn-row">
+        <button type="button" class="btn btn-ghost btn-small" id="csvBtn" data-i18n="exportCsv">匯出 CSV</button>
+        <button type="button" class="btn btn-ghost btn-small" id="jsonBtn" data-i18n="exportJson">匯出 JSON</button>
+        <label class="btn btn-ghost btn-small" for="importInput" data-i18n="importJson">匯入備份 JSON</label>
+        <input type="file" id="importInput" accept=".json,application/json" hidden>
+      </div>
+    </div>
+    <div id="histList" style="margin-top:18px"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="aiH">
+    <h2 id="aiH" data-i18n="aiTitle">進階增強（可選）：AI 助手</h2>
+    <p class="sub" data-i18n="aiSub">唔配 Key 都用到全部基本功能。配咗你自己嘅 AI Key，可以幫手抽取、修正 OCR、摘要同翻譯；結果一定要你核對先儲存。</p>
+    <p class="privacy" id="aiStatus" aria-live="polite"></p>
+    <div class="btn-row" id="aiSimpleRow">
+      <button type="button" class="btn btn-ghost" id="aiOpenAdv" data-i18n="aiOpenAdv">開啟進階設定配 Key</button>
+    </div>
+    <div class="adv-only">
+      <div class="hint" style="margin:0 0 18px">
+        <b data-i18n="aiPrivacyTitle">用 AI 前請留意私隱：</b>
+        <span data-i18n="aiPrivacy">每次撳 AI 功能，通告文字會由你部裝置直接傳去你揀嘅供應商（唔經我哋伺服器，我哋根本冇伺服器）。傳送前會再問你確認；請先遮蓋子女全名、學號等敏感資料。費用由你嘅供應商帳戶承擔，建議喺供應商設定用量上限。Key 只存你部裝置，匯出備份會自動剔除。</span>
+      </div>
+      <h3 data-i18n="aiRecommend">推薦供應商（香港可用、免費優先）</h3>
+      <div id="providerList"></div>
+      <h3 style="margin-top:24px" data-i18n="aiKeys">我嘅 AI Key（最多 5 個）</h3>
+      <p class="sub" data-i18n="aiKeysSub">貼上 Key 會自動估計供應商；預設只存今次瀏覽，勾選先記住喺裝置。</p>
+      <div id="aiSlots"></div>
+      <h3 style="margin-top:24px" data-i18n="aiActions">用 AI 處理上面嘅通告文字</h3>
+      <div class="btn-row">
+        <button type="button" class="btn btn-accent btn-small" id="aiExtractBtn" data-i18n="aiExtract">AI 抽取資料</button>
+        <button type="button" class="btn btn-ghost btn-small" id="aiFixBtn" data-i18n="aiFix">AI 修正 OCR 文字</button>
+        <button type="button" class="btn btn-ghost btn-small" id="aiSummaryBtn" data-i18n="aiSummary">AI 摘要</button>
+        <button type="button" class="btn btn-ghost btn-small" id="aiTranslateBtn" data-i18n="aiTranslate">AI 翻譯</button>
+      </div>
+      <label class="flabel" for="aiResult" data-i18n="aiResultLabel">AI 結果（可能出錯，請核對）</label>
+      <textarea id="aiResult" style="min-height:130px" readonly></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn btn-ghost btn-small" id="aiApplyTextBtn" data-i18n="aiApplyText">用呢段文字取代通告文字</button>
+      </div>
+      <div class="msg" id="msgAi" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="privH">
+    <h2 id="privH" data-i18n="privacyTitle">私隱放心</h2>
+    <p class="privacy" data-i18n="privacyText">呢個工具完全喺你部裝置運行：通告文字唔會上傳、唔會收集、唔使登入。提醒你：唔好將小朋友嘅敏感資料（例如身份證號碼、詳細醫療資料）貼入任何工具或者分享畀其他人。</p>
+    <button type="button" class="btn danger btn-small" id="clearBtn" data-i18n="clearAll">一鍵清除全部資料</button>
+  </section>
+
+  <section class="panel" aria-labelledby="installH">
+    <h2 id="installH" data-i18n="installTitle">加到主畫面，當 App 用</h2>
+    <p class="sub" data-i18n="installSub">呢個係 WebApp：開連結即用、免安裝免登入。加到主畫面之後全螢幕開啟；首次開啟需要網絡，之後離線都用到貼文字、整理、提醒同日曆。</p>
+    <div class="field-grid">
+      <div class="provider-card"><b data-i18n="installIosT">iPhone / iPad（Safari）</b><p style="margin:8px 0" data-i18n="installIos">1) 用 Safari 開呢頁 2) 撳底部「分享」掣 ⬆ 3) 揀「加入主畫面」 4) 撳「加入」，主畫面就會有圖示。</p></div>
+      <div class="provider-card"><b data-i18n="installAndT">Android（Chrome）</b><p style="margin:8px 0" data-i18n="installAnd">1) 用 Chrome 開呢頁 2) 撳右上角 ⋮ 選單 3) 揀「安裝應用程式」或「加到主畫面」 4) 確認，主畫面就會有圖示。</p></div>
+    </div>
+    <p class="privacy" data-i18n="installNote">通告同子女資料只存你部裝置，唔會因為係 WebApp 就上傳。相片 OCR／PDF 引擎首次用要網絡下載，之後快取離線可用；下載唔到會誠實提示改貼文字。</p>
+  </section>
+
+  <footer data-i18n="footerNote">學校通告家長助手 v1.0.0 · 本機處理 · 真離線可用 · 結果請以學校通告原文為準</footer>
+</div>
+<div id="printArea" aria-hidden="true"></div>
+<script>
+"use strict";
+/*PURE-START*/
+/* ===== 三語字典 / Trilingual dictionary ===== */
+var I18N = {
+"zh-Hant": {
+appTitle:"學校通告家長助手",
+appSub:"貼上學校通告，即刻整理好日期、要帶物品、費用同回條期限。全部喺你部裝置處理，唔上傳、唔使登入。",
+modeSimple:"一般模式", modeAdvanced:"進階模式",
+fontSmall:"小字", fontMed:"中字", fontLarge:"大字",
+contrast:"高對比", reduceMotion:"減少動畫",
+childLabel:"邊位小朋友？", childSub:"揀咗小朋友，之後嘅通告會用佢嘅顏色記低，唔會撈亂。",
+childNamePh:"小朋友名字（例如：小明）", addChildConfirm:"加呢位小朋友", addChild:"＋ 加小朋友",
+removeChild:"移除", childAdded:"已加入小朋友檔案。",
+step1:"貼通告", step2:"核對資料", step3:"提醒清單",
+step1Title:"第一步：貼上通告文字",
+step1Sub:"將學校通告嘅文字貼喺下面，或者上載相片／PDF 跟住提示做。",
+pasteLabel:"通告文字", pastePh:"喺度貼上通告全文……",
+uploadLabel:"上載相片或 PDF", sampleBtn:"試吓範例通告",
+ocrTitle:"相片／PDF 點處理？",
+ocrHint:"為咗真離線同私隱，呢度唔會將相片上傳去辨識。你可以用手機相機嘅「文字辨識／複製文字」功能影低通告，再將文字貼返上面；貼完記得對一對原文，辨識未必百分百準確。PDF 如果係掃描圖，一樣要咁做。",
+ocrTry:"試吓用瀏覽器內置辨識（如果有）",
+ocrNone:"呢個瀏覽器冇內置文字辨識。請用手機相機嘅文字辨識功能，再將文字貼返上面。",
+ocrDone:"辨識完成，文字已填入上面，請逐句對返原文修正。",
+ocrFail:"辨識唔成功。請用手機相機嘅文字辨識功能，再將文字貼返上面。",
+pdfMsg:"已揀 PDF。呢個工具唔會上傳檔案讀文字層，請開 PDF 複製文字貼返上面；如果係掃描圖，請用手機相機文字辨識。",
+imgMsg:"相片已顯示喺下面俾你對照。請用手機相機文字辨識，或者試吓瀏覽器內置辨識，再核對文字。",
+templates:"通告範本", templatesSub:"撳一個範本填入上面，再改返做你收到嘅內容。",
+tplTrip:"旅行範本", tplExam:"考試範本", tplEvent:"活動範本", tplFee:"繳費範本",
+batchLabel:"批量貼多張通告", batchSub:"每張通告之間用一行「---」分隔，會逐張解析同儲存。",
+batchPh:"第一張通告……\n---\n第二張通告……", batchBtn:"批量解析並儲存",
+batchDone:"批量完成：已解析並儲存 {n} 張通告，請喺下面逐張核對。",
+parseBtn:"幫我整理呢張通告 →",
+needText:"請先貼上通告文字，或者撳「試吓範例通告」。",
+step2Title:"第二步：核對資料",
+step2Sub:"下面係自動整理嘅結果，逐欄都可以改。標住「要核對」嘅欄位唔太肯定，請對返通告原文。",
+fTitle:"活動名稱", fDate:"日期", fTime:"開始時間", fEndTime:"結束時間",
+fItems:"要帶物品（每行一件）", fFee:"費用", fDeadline:"回條／截止期限",
+fContact:"聯絡", fLocation:"地點", fNotes:"備註",
+itemsHint:"每行寫一件物品，可以加減。",
+confHigh:"較肯定", confMed:"請核對", confLow:"要核對",
+backBtn:"← 返去改通告", confirmBtn:"啱晒，整提醒清單 ✓",
+step3Title:"第三步：提醒清單",
+step3Sub:"做完一項就勾一項。仲可以加入日曆、列印大字版，或者聽廣東話朗讀。",
+checklist:"要做嘅事",
+taskReply:"交回條（期限：{d}）", taskFee:"繳交費用：{f}", taskBring:"帶齊：{i}",
+icsBtn:"加入日曆（ICS）", printBtn:"列印大字版", readBtn:"廣東話朗讀", stopRead:"停止朗讀",
+backToCheck:"← 返去再核對", newBtn:"處理下一張通告",
+savedMsg:"已儲存喺呢部裝置。",
+icsNoDate:"未有日期，唔可以加入日曆。請返去第二步填返日期。",
+history:"已儲存通告", historySub:"全部只存喺呢部裝置嘅瀏覽器入面。",
+searchLabel:"搜尋紀錄", searchPh:"打關鍵字搜尋……",
+exportCsv:"匯出 CSV", exportJson:"匯出 JSON",
+noHistory:"未有已儲存通告。完成第一張之後會喺度出現。",
+deleteBtn:"刪除", viewBtn:"查看",
+privacyTitle:"私隱放心",
+privacyText:"呢個工具完全喺你部裝置運行：通告文字唔會上傳、唔會收集、唔使登入。提醒你：唔好將小朋友嘅敏感資料（例如身份證號碼、詳細醫療資料）貼入任何工具或者分享畀其他人。",
+clearAll:"一鍵清除全部資料",
+clearConfirm:"真係要清除全部資料？所有小朋友檔案同已儲存通告都會冇晒，冇得復原。",
+cleared:"全部資料已清除。",
+footerNote:"學校通告家長助手 v1.0.0 · 本機處理 · 真離線可用 · 結果請以學校通告原文為準",
+freeText:"免費", dateTbd:"日期待定", forChild:"小朋友",
+readUnsupported:"呢個瀏覽器唔支援朗讀功能。",
+dateWord:"日期", locationWord:"地點", contactWord:"聯絡", notesWord:"備註",
+deadlineWord:"回條／截止", feeWord:"費用", itemsWord:"要帶物品",
+sampleText:"通告：秋季旅行\n敬啟者：\n本校將於2026年11月14日（星期六）上午9時至下午3時舉行秋季旅行，地點為大埔海濱公園。\n請學生攜帶水壺、午餐、防曬帽及雨衣。\n費用為港幣80元，請於2026年11月6日或之前交回回條及費用。\n如有查詢，請聯絡陳老師，電話：2345 6789。\n備註：如天氣惡劣，活動將會延期，學校會另行通知。",
+tplTripText:"通告：學校旅行\n本校將於____年__月__日上午__時舉行旅行，地點為____。\n請學生攜帶水壺、午餐及雨衣。\n費用為港幣__元，請於____年__月__日或之前交回回條及費用。\n查詢請聯絡____老師，電話：________。",
+tplExamText:"通告：期終考試安排\n考試日期：____年__月__日至__月__日，上午9時開始。\n請學生帶備文具、學生證及手冊。\n請家長於____年__月__日或之前簽回回條。\n備註：考試期間請提早十五分鐘回校。",
+tplEventText:"通告：親子活動日\n活動將於____年__月__日下午2時至4時喺學校禮堂舉行。\n請攜帶邀請卡。費用全免。\n請於____年__月__日或之前交回回條確認出席。\n查詢請聯絡校務處，電話：________。",
+tplFeeText:"通告：繳交雜費\n請家長繳交本學期雜費港幣____元。\n繳交期限：____年__月__日。\n請將費用放入信封，寫明學生姓名及班別，交回班主任。\n查詢請聯絡校務處，電話：________。",
+ocrLibBtn:"本機 OCR 辨識相片（首次需下載引擎）", pdfTextBtn:"抽取 PDF 文字（本機）",
+ocrLibConfirm:"將會由 CDN 下載 OCR 引擎同語言檔到你部裝置（首次需要網絡，之後瀏覽器會快取）。相片本身唔會上傳，辨識喺裝置內進行。繼續？",
+ocrLibLoading:"下載引擎並辨識中，第一次會耐啲，請等一等……",
+ocrLibFail:"OCR 辨識唔成功（可能冇網絡下載引擎，或相片太矇）。請改用手機相機文字辨識再貼文字。",
+ocrNoImg:"請先上載一張通告相片。",
+pdfConfirm:"將會由 CDN 下載 PDF 閱讀引擎到你部裝置（首次需要網絡）。PDF 檔案唔會上傳，文字喺裝置內抽取。繼續？",
+pdfLoading:"抽取 PDF 文字中……", pdfNoFile:"請先上載一個 PDF 檔案。",
+pdfDone:"PDF 文字已填入上面，請對返原文核對。",
+pdfScanned:"呢個 PDF 冇文字層（應該係掃描圖），抽唔到文字。請將每頁影相，用本機 OCR 或手機相機文字辨識。",
+pdfFail:"PDF 讀取唔成功（可能有密碼或檔案損壞）。請開 PDF 複製文字貼上。",
+importJson:"匯入備份 JSON", importDone:"備份已匯入。", importFail:"匯入唔成功，檔案格式唔啱。",
+aiTitle:"進階增強（可選）：AI 助手",
+aiSub:"唔配 Key 都用到全部基本功能。配咗你自己嘅 AI Key，可以幫手抽取、修正 OCR、摘要同翻譯；結果一定要你核對先儲存。",
+aiOpenAdv:"開啟進階設定配 Key",
+aiPrivacyTitle:"用 AI 前請留意私隱：",
+aiPrivacy:"每次撳 AI 功能，通告文字會由你部裝置直接傳去你揀嘅供應商（唔經我哋伺服器，我哋根本冇伺服器）。傳送前會再問你確認；請先遮蓋子女全名、學號等敏感資料。費用由你嘅供應商帳戶承擔，建議喺供應商設定用量上限。Key 只存你部裝置，匯出備份會自動剔除。",
+aiRecommend:"推薦供應商（香港可用、免費優先）",
+aiKeys:"我嘅 AI Key（最多 5 個）",
+aiKeysSub:"貼上 Key 會自動估計供應商；預設只存今次瀏覽，勾選先記住喺裝置。",
+aiActions:"用 AI 處理上面嘅通告文字",
+aiExtract:"AI 抽取資料", aiFix:"AI 修正 OCR 文字", aiSummary:"AI 摘要", aiTranslate:"AI 翻譯",
+aiResultLabel:"AI 結果（可能出錯，請核對）", aiApplyText:"用呢段文字取代通告文字",
+aiNotSet:"AI 增強未啟用：未配 Key，基本功能照常可用。",
+aiReady:"AI 增強已啟用（用緊你自己嘅 Key）。",
+aiSlot:"Key 槽位", aiProvider:"供應商", aiBase:"Base URL", aiModel:"模型",
+aiKey:"API Key", aiKeyPh:"貼上你嘅 API Key（唔好分享畀人）",
+aiRemember:"記住喺呢部裝置（唔勾就只存今次瀏覽）",
+aiUseThis:"用呢個 Key", aiTest:"測試連線", aiDeleteKey:"刪除呢個 Key",
+aiTesting:"測試連線中……", aiTestOk:"連線成功，Key 可用。",
+aiTestFail:"連線唔成功：請檢查 Key、模型名同網絡。供應商回覆：",
+aiNoKey:"請先喺上面配好一個 Key，先用 AI 功能。基本功能唔受影響。",
+aiSendConfirm:"即將把通告文字傳送去你揀嘅 AI 供應商處理。請確認已遮蓋子女全名、學號等敏感資料。繼續傳送？",
+aiWorking:"AI 處理中……", aiFail:"AI 處理唔成功：", aiQuotaFail:"免費額度可能用完或供應商限流。唔使付費升級——本機整理、提醒同日曆照常可用，遲啲再試 AI 或者轉用其他免費模型。", aiDoneCheck:"AI 結果已填入，請逐欄核對先確認儲存。AI 可能出錯，唔好直接入日曆。",
+aiApplied:"已取代通告文字，請核對後先整理。",
+aiGuessed:"已按 Key 格式估計供應商，請核對 Base URL 同模型。",
+aiCustom:"自訂（OpenAI 相容）",
+provOpenRouter:"首選・免費起步：一個 Key 用多個模型，有免費模型（:free），唔使綁卡，香港可用。中文模型揀 Qwen／DeepSeek 免費版。",
+provDeepSeek:"中文強・低價：按量收費（唔係永久免費），要增值先用到；抽取準確度好。",
+provQwen:"中文強：阿里雲通義千問國際版，新用戶通常有免費額度；地區同付款以官方為準。",
+aiSteps:"申請步驟：1) 撳官方連結註冊帳號 2) 入 API Keys 頁建立 Key 3) 複製 Key 貼返下面槽位 4) 撳測試連線。Key 唔好貼去聊天或分享畀人；建議設定用量上限。",
+aiOfficial:"官方申請頁",
+installTitle:"加到主畫面，當 App 用",
+installSub:"呢個係 WebApp：開連結即用、免安裝免登入。加到主畫面之後全螢幕開啟；首次開啟需要網絡，之後離線都用到貼文字、整理、提醒同日曆。",
+installIosT:"iPhone / iPad（Safari）", installIos:"1) 用 Safari 開呢頁 2) 撳底部「分享」掣 3) 揀「加入主畫面」 4) 撳「加入」，主畫面就會有圖示。",
+installAndT:"Android（Chrome）", installAnd:"1) 用 Chrome 開呢頁 2) 撳右上角選單 3) 揀「安裝應用程式」或「加到主畫面」 4) 確認，主畫面就會有圖示。",
+installNote:"通告同子女資料只存你部裝置，唔會因為係 WebApp 就上傳。相片 OCR／PDF 引擎首次用要網絡下載，之後快取離線可用；下載唔到會誠實提示改貼文字。"
+},
+"zh-Hans": {
+appTitle:"学校通告家长助手",
+appSub:"贴上学校通告，马上整理好日期、要带物品、费用和回条期限。全部在你的装置处理，不上传、不用登入。",
+modeSimple:"一般模式", modeAdvanced:"进阶模式",
+fontSmall:"小字", fontMed:"中字", fontLarge:"大字",
+contrast:"高对比", reduceMotion:"减少动画",
+childLabel:"哪位小朋友？", childSub:"选好小朋友，之后的通告会用他的颜色记录，不会混淆。",
+childNamePh:"小朋友名字（例如：小明）", addChildConfirm:"加入这位小朋友", addChild:"＋ 加小朋友",
+removeChild:"移除", childAdded:"已加入小朋友档案。",
+step1:"贴通告", step2:"核对资料", step3:"提醒清单",
+step1Title:"第一步：贴上通告文字",
+step1Sub:"把学校通告的文字贴在下面，或者上传照片／PDF 跟着提示做。",
+pasteLabel:"通告文字", pastePh:"在这里贴上通告全文……",
+uploadLabel:"上传照片或 PDF", sampleBtn:"试试范例通告",
+ocrTitle:"照片／PDF 怎么处理？",
+ocrHint:"为了真离线和私隐，这里不会把照片上传去辨识。你可以用手机相机的「文字辨识／复制文字」功能拍下通告，再把文字贴回来；贴完记得对照原文，辨识未必百分百准确。PDF 如果是扫描图，也一样这样做。",
+ocrTry:"试试用浏览器内置辨识（如果有）",
+ocrNone:"这个浏览器没有内置文字辨识。请用手机相机的文字辨识功能，再把文字贴回来。",
+ocrDone:"辨识完成，文字已填入上面，请逐句对照原文修正。",
+ocrFail:"辨识不成功。请用手机相机的文字辨识功能，再把文字贴回来。",
+pdfMsg:"已选择 PDF。这个工具不会上传档案读取文字层，请打开 PDF 复制文字贴回来；如果是扫描图，请用手机相机文字辨识。",
+imgMsg:"照片已显示在下面给你对照。请用手机相机文字辨识，或者试试浏览器内置辨识，再核对文字。",
+templates:"通告范本", templatesSub:"按一个范本填入上面，再改成你收到的内容。",
+tplTrip:"旅行范本", tplExam:"考试范本", tplEvent:"活动范本", tplFee:"缴费范本",
+batchLabel:"批量贴多张通告", batchSub:"每张通告之间用一行「---」分隔，会逐张解析和储存。",
+batchPh:"第一张通告……\n---\n第二张通告……", batchBtn:"批量解析并储存",
+batchDone:"批量完成：已解析并储存 {n} 张通告，请在下面逐张核对。",
+parseBtn:"帮我整理这张通告 →",
+needText:"请先贴上通告文字，或者按「试试范例通告」。",
+step2Title:"第二步：核对资料",
+step2Sub:"下面是自动整理的结果，逐栏都可以改。标着「要核对」的栏位不太肯定，请对照通告原文。",
+fTitle:"活动名称", fDate:"日期", fTime:"开始时间", fEndTime:"结束时间",
+fItems:"要带物品（每行一件）", fFee:"费用", fDeadline:"回条／截止期限",
+fContact:"联络", fLocation:"地点", fNotes:"备注",
+itemsHint:"每行写一件物品，可以加减。",
+confHigh:"较肯定", confMed:"请核对", confLow:"要核对",
+backBtn:"← 回去改通告", confirmBtn:"没问题，做提醒清单 ✓",
+step3Title:"第三步：提醒清单",
+step3Sub:"做完一项就勾一项。还可以加入日历、列印大字版，或者听粤语朗读。",
+checklist:"要做的事",
+taskReply:"交回条（期限：{d}）", taskFee:"缴交费用：{f}", taskBring:"带齐：{i}",
+icsBtn:"加入日历（ICS）", printBtn:"列印大字版", readBtn:"粤语朗读", stopRead:"停止朗读",
+backToCheck:"← 回去再核对", newBtn:"处理下一张通告",
+savedMsg:"已储存在这部装置。",
+icsNoDate:"未有日期，不可以加入日历。请回去第二步填回日期。",
+history:"已储存通告", historySub:"全部只存在这部装置的浏览器里面。",
+searchLabel:"搜寻纪录", searchPh:"输入关键字搜寻……",
+exportCsv:"汇出 CSV", exportJson:"汇出 JSON",
+noHistory:"未有已储存通告。完成第一张之后会在这里出现。",
+deleteBtn:"删除", viewBtn:"查看",
+privacyTitle:"私隐放心",
+privacyText:"这个工具完全在你的装置运行：通告文字不会上传、不会收集、不用登入。提醒你：不要把小朋友的敏感资料（例如身份证号码、详细医疗资料）贴入任何工具或者分享给其他人。",
+clearAll:"一键清除全部资料",
+clearConfirm:"真的要清除全部资料？所有小朋友档案和已储存通告都会消失，不能复原。",
+cleared:"全部资料已清除。",
+footerNote:"学校通告家长助手 v1.0.0 · 本机处理 · 真离线可用 · 结果请以学校通告原文为准",
+freeText:"免费", dateTbd:"日期待定", forChild:"小朋友",
+readUnsupported:"这个浏览器不支持朗读功能。",
+dateWord:"日期", locationWord:"地点", contactWord:"联络", notesWord:"备注",
+deadlineWord:"回条／截止", feeWord:"费用", itemsWord:"要带物品",
+sampleText:"通告：秋季旅行\n敬启者：\n本校将于2026年11月14日（星期六）上午9时至下午3时举行秋季旅行，地点为大埔海滨公园。\n请学生携带水壶、午餐、防晒帽及雨衣。\n费用为港币80元，请于2026年11月6日或之前交回回条及费用。\n如有查询，请联络陈老师，电话：2345 6789。\n备注：如天气恶劣，活动将会延期，学校会另行通知。",
+tplTripText:"通告：学校旅行\n本校将于____年__月__日上午__时举行旅行，地点为____。\n请学生携带水壶、午餐及雨衣。\n费用为港币__元，请于____年__月__日或之前交回回条及费用。\n查询请联络____老师，电话：________。",
+tplExamText:"通告：期终考试安排\n考试日期：____年__月__日至__月__日，上午9时开始。\n请学生带备文具、学生证及手册。\n请家长于____年__月__日或之前签回回条。\n备注：考试期间请提早十五分钟回校。",
+tplEventText:"通告：亲子活动日\n活动将于____年__月__日下午2时至4时在学校礼堂举行。\n请携带邀请卡。费用全免。\n请于____年__月__日或之前交回回条确认出席。\n查询请联络校务处，电话：________。",
+tplFeeText:"通告：缴交杂费\n请家长缴交本学期杂费港币____元。\n缴交期限：____年__月__日。\n请将费用放入信封，写明学生姓名及班别，交回班主任。\n查询请联络校务处，电话：________。",
+ocrLibBtn:"本机 OCR 辨识照片（首次需下载引擎）", pdfTextBtn:"抽取 PDF 文字（本机）",
+ocrLibConfirm:"将会由 CDN 下载 OCR 引擎和语言档到你的装置（首次需要网络，之后浏览器会缓存）。照片本身不会上传，辨识在装置内进行。继续？",
+ocrLibLoading:"下载引擎并辨识中，第一次会久一点，请稍等……",
+ocrLibFail:"OCR 辨识不成功（可能没有网络下载引擎，或照片太模糊）。请改用手机相机文字辨识再贴文字。",
+ocrNoImg:"请先上传一张通告照片。",
+pdfConfirm:"将会由 CDN 下载 PDF 阅读引擎到你的装置（首次需要网络）。PDF 文件不会上传，文字在装置内抽取。继续？",
+pdfLoading:"抽取 PDF 文字中……", pdfNoFile:"请先上传一个 PDF 文件。",
+pdfDone:"PDF 文字已填入上面，请对照原文核对。",
+pdfScanned:"这个 PDF 没有文字层（应该是扫描图），抽不到文字。请把每页拍照，用本机 OCR 或手机相机文字辨识。",
+pdfFail:"PDF 读取不成功（可能有密码或文件损坏）。请打开 PDF 复制文字贴上。",
+importJson:"汇入备份 JSON", importDone:"备份已汇入。", importFail:"汇入不成功，文件格式不对。",
+aiTitle:"进阶增强（可选）：AI 助手",
+aiSub:"不配 Key 也能用全部基本功能。配了你自己的 AI Key，可以帮忙抽取、修正 OCR、摘要和翻译；结果一定要你核对才储存。",
+aiOpenAdv:"开启进阶设定配 Key",
+aiPrivacyTitle:"用 AI 前请留意私隐：",
+aiPrivacy:"每次按 AI 功能，通告文字会由你的装置直接传去你选的供应商（不经我们的服务器，我们根本没有服务器）。传送前会再问你确认；请先遮盖子女全名、学号等敏感资料。费用由你的供应商账户承担，建议在供应商设定用量上限。Key 只存你的装置，汇出备份会自动剔除。",
+aiRecommend:"推荐供应商（香港可用、免费优先）",
+aiKeys:"我的 AI Key（最多 5 个）",
+aiKeysSub:"贴上 Key 会自动估计供应商；预设只存这次浏览，勾选才记住在装置。",
+aiActions:"用 AI 处理上面的通告文字",
+aiExtract:"AI 抽取资料", aiFix:"AI 修正 OCR 文字", aiSummary:"AI 摘要", aiTranslate:"AI 翻译",
+aiResultLabel:"AI 结果（可能出错，请核对）", aiApplyText:"用这段文字取代通告文字",
+aiNotSet:"AI 增强未启用：未配 Key，基本功能照常可用。",
+aiReady:"AI 增强已启用（用你自己的 Key）。",
+aiSlot:"Key 槽位", aiProvider:"供应商", aiBase:"Base URL", aiModel:"模型",
+aiKey:"API Key", aiKeyPh:"贴上你的 API Key（不要分享给别人）",
+aiRemember:"记住在这部装置（不勾就只存这次浏览）",
+aiUseThis:"用这个 Key", aiTest:"测试连线", aiDeleteKey:"删除这个 Key",
+aiTesting:"测试连线中……", aiTestOk:"连线成功，Key 可用。",
+aiTestFail:"连线不成功：请检查 Key、模型名和网络。供应商回复：",
+aiNoKey:"请先在上面配好一个 Key，才用 AI 功能。基本功能不受影响。",
+aiSendConfirm:"即将把通告文字传送去你选的 AI 供应商处理。请确认已遮盖子女全名、学号等敏感资料。继续传送？",
+aiWorking:"AI 处理中……", aiFail:"AI 处理不成功：", aiQuotaFail:"免费额度可能用完或供应商限流。不用付费升级——本机整理、提醒和日历照常可用，稍后再试 AI 或转用其他免费模型。", aiDoneCheck:"AI 结果已填入，请逐栏核对才确认储存。AI 可能出错，不要直接入日历。",
+aiApplied:"已取代通告文字，请核对后才整理。",
+aiGuessed:"已按 Key 格式估计供应商，请核对 Base URL 和模型。",
+aiCustom:"自订（OpenAI 相容）",
+provOpenRouter:"首选・免费起步：一个 Key 用多个模型，有免费模型（:free），不用绑卡，香港可用。中文模型选 Qwen／DeepSeek 免费版。",
+provDeepSeek:"中文强・低价：按量收费（不是永久免费），要增值才用到；抽取准确度好。",
+provQwen:"中文强：阿里云通义千问国际版，新用户通常有免费额度；地区和付款以官方为准。",
+aiSteps:"申请步骤：1) 按官方链接注册账户 2) 入 API Keys 页建立 Key 3) 复制 Key 贴回下面槽位 4) 按测试连线。Key 不要贴去聊天或分享给别人；建议设定用量上限。",
+aiOfficial:"官方申请页",
+installTitle:"加到主画面，当 App 用",
+installSub:"这是 WebApp：开链接即用、免安装免登入。加到主画面后全荧幕开启；首次开启需要网络，之后离线也能用贴文字、整理、提醒和日历。",
+installIosT:"iPhone / iPad（Safari）", installIos:"1) 用 Safari 开这页 2) 按底部「分享」按钮 3) 选「加入主画面」 4) 按「加入」，主画面就会有图示。",
+installAndT:"Android（Chrome）", installAnd:"1) 用 Chrome 开这页 2) 按右上角选单 3) 选「安装应用程序」或「加到主画面」 4) 确认，主画面就会有图示。",
+installNote:"通告和子女资料只存你的装置，不会因为是 WebApp 就上传。照片 OCR／PDF 引擎首次用要网络下载，之后缓存离线可用；下载不到会诚实提示改贴文字。"
+},
+"en": {
+appTitle:"School Notice Helper",
+appSub:"Paste a school notice and instantly organise the date, items to bring, fee and reply deadline. Everything runs on your device — no upload, no sign-in.",
+modeSimple:"Simple mode", modeAdvanced:"Advanced mode",
+fontSmall:"Small", fontMed:"Medium", fontLarge:"Large",
+contrast:"High contrast", reduceMotion:"Reduce motion",
+childLabel:"Which child?", childSub:"Pick a child and notices will be colour-tagged for them, so nothing gets mixed up.",
+childNamePh:"Child's name (e.g. Ming)", addChildConfirm:"Add this child", addChild:"+ Add child",
+removeChild:"Remove", childAdded:"Child profile added.",
+step1:"Paste notice", step2:"Check details", step3:"Reminder list",
+step1Title:"Step 1: Paste the notice text",
+step1Sub:"Paste the school notice below, or upload a photo / PDF and follow the guidance.",
+pasteLabel:"Notice text", pastePh:"Paste the full notice here…",
+uploadLabel:"Upload photo or PDF", sampleBtn:"Try a sample notice",
+ocrTitle:"What about photos / PDFs?",
+ocrHint:"For true offline use and privacy, photos are never uploaded for recognition. Use your phone camera's text recognition / copy-text feature to scan the notice, then paste the text above. Always check it against the original — recognition is not 100% accurate. The same applies to scanned PDFs.",
+ocrTry:"Try built-in browser recognition (if available)",
+ocrNone:"This browser has no built-in text recognition. Please use your phone camera's text recognition, then paste the text above.",
+ocrDone:"Recognition done. The text is filled in above — please check it line by line against the original.",
+ocrFail:"Recognition failed. Please use your phone camera's text recognition, then paste the text above.",
+pdfMsg:"PDF selected. This tool does not upload files to read the text layer. Please open the PDF, copy the text and paste it above; for scanned PDFs, use your phone camera's text recognition.",
+imgMsg:"Your photo is shown below for reference. Use your phone camera's text recognition, or try the built-in browser recognition, then check the text.",
+templates:"Notice templates", templatesSub:"Tap a template to fill it in above, then edit it to match your notice.",
+tplTrip:"Trip template", tplExam:"Exam template", tplEvent:"Event template", tplFee:"Fee template",
+batchLabel:"Paste several notices at once", batchSub:"Separate each notice with a line containing only ---. Each will be parsed and saved.",
+batchPh:"First notice…\n---\nSecond notice…", batchBtn:"Parse and save all",
+batchDone:"Batch done: {n} notice(s) parsed and saved. Please check each one below.",
+parseBtn:"Organise this notice →",
+needText:"Please paste the notice text first, or tap “Try a sample notice”.",
+step2Title:"Step 2: Check the details",
+step2Sub:"These details were organised automatically and every field can be edited. Fields marked “Please check” are uncertain — compare them with the original notice.",
+fTitle:"Activity name", fDate:"Date", fTime:"Start time", fEndTime:"End time",
+fItems:"Items to bring (one per line)", fFee:"Fee", fDeadline:"Reply slip / deadline",
+fContact:"Contact", fLocation:"Location", fNotes:"Notes",
+itemsHint:"One item per line. Add or remove as needed.",
+confHigh:"Confident", confMed:"Check", confLow:"Please check",
+backBtn:"← Back to notice", confirmBtn:"Looks right — make my list ✓",
+step3Title:"Step 3: Reminder list",
+step3Sub:"Tick each item as you finish it. You can also add it to your calendar, print a large-print version, or listen in Cantonese.",
+checklist:"Things to do",
+taskReply:"Return the reply slip (by {d})", taskFee:"Pay the fee: {f}", taskBring:"Pack: {i}",
+icsBtn:"Add to calendar (ICS)", printBtn:"Print large version", readBtn:"Read aloud (Cantonese)", stopRead:"Stop reading",
+backToCheck:"← Back to checking", newBtn:"Handle next notice",
+savedMsg:"Saved on this device.",
+icsNoDate:"No date yet, so it cannot be added to a calendar. Please go back to Step 2 and fill in the date.",
+history:"Saved notices", historySub:"Everything is stored only in this device's browser.",
+searchLabel:"Search records", searchPh:"Type keywords to search…",
+exportCsv:"Export CSV", exportJson:"Export JSON",
+noHistory:"No saved notices yet. Your first finished notice will appear here.",
+deleteBtn:"Delete", viewBtn:"View",
+privacyTitle:"Privacy first",
+privacyText:"This tool runs entirely on your device: notice text is never uploaded or collected, and no sign-in is needed. Reminder: never paste a child's sensitive information (such as ID numbers or detailed medical details) into any tool or share it with others.",
+clearAll:"Clear all data",
+clearConfirm:"Really clear all data? All child profiles and saved notices will be gone and cannot be recovered.",
+cleared:"All data cleared.",
+footerNote:"School Notice Helper v1.0.0 · On-device · Works truly offline · Always trust the original school notice",
+freeText:"Free", dateTbd:"Date to be confirmed", forChild:"Child",
+readUnsupported:"This browser does not support read-aloud.",
+dateWord:"Date", locationWord:"Location", contactWord:"Contact", notesWord:"Notes",
+deadlineWord:"Reply / deadline", feeWord:"Fee", itemsWord:"Items to bring",
+sampleText:"Notice: Autumn Picnic\nDear Parents,\nOur school will hold the Autumn Picnic on 14 November 2026 (Saturday), 9:00 am to 3:00 pm, at Tai Po Waterfront Park.\nPlease bring a water bottle, lunch, sun hat and raincoat.\nThe fee is HK$80. Please return the reply slip and fee on or before 6 November 2026.\nFor enquiries, please contact Ms Chan, tel: 2345 6789.\nNote: In case of bad weather, the activity will be postponed and the school will notify parents.",
+tplTripText:"Notice: School Trip\nOur school will hold a trip on ____ at ____ am, at ____.\nPlease bring a water bottle, lunch and raincoat.\nThe fee is HK$__. Please return the reply slip and fee on or before ____.\nFor enquiries, please contact ____, tel: ________.",
+tplExamText:"Notice: Final Examination\nExam dates: ____ to ____, starting at 9:00 am.\nPlease bring stationery, student card and handbook.\nPlease sign and return the reply slip on or before ____.\nNote: Please arrive fifteen minutes early during the exam period.",
+tplEventText:"Notice: Parent-Child Activity Day\nThe activity will be held on ____, 2:00 pm to 4:00 pm, in the school hall.\nPlease bring the invitation card. Admission is free.\nPlease return the reply slip on or before ____ to confirm attendance.\nFor enquiries, please contact the school office, tel: ________.",
+tplFeeText:"Notice: School Fees\nPlease pay this term's miscellaneous fee of HK$____.\nPayment deadline: ____.\nPlease put the fee in an envelope marked with the student's name and class, and return it to the class teacher.\nFor enquiries, please contact the school office, tel: ________.",
+ocrLibBtn:"On-device OCR for photo (engine downloads first time)", pdfTextBtn:"Extract PDF text (on-device)",
+ocrLibConfirm:"The OCR engine and language files will download from a CDN to your device (network needed first time, then cached). Your photo is never uploaded; recognition runs on-device. Continue?",
+ocrLibLoading:"Downloading engine and recognising — the first time takes a while…",
+ocrLibFail:"OCR failed (maybe no network for the engine, or the photo is too blurry). Use your phone camera text recognition and paste the text instead.",
+ocrNoImg:"Please upload a notice photo first.",
+pdfConfirm:"The PDF reader engine will download from a CDN to your device (network needed first time). The PDF is never uploaded; text is extracted on-device. Continue?",
+pdfLoading:"Extracting PDF text…", pdfNoFile:"Please upload a PDF file first.",
+pdfDone:"PDF text filled in above — please check it against the original.",
+pdfScanned:"This PDF has no text layer (it is probably a scan), so no text could be extracted. Photograph each page and use on-device OCR or your phone camera text recognition.",
+pdfFail:"Could not read the PDF (it may be password-protected or damaged). Open it and copy the text instead.",
+importJson:"Import backup JSON", importDone:"Backup imported.", importFail:"Import failed — the file format is not recognised.",
+aiTitle:"Advanced extra (optional): AI assistant",
+aiSub:"All basic features work without a key. With your own AI key, it can help extract details, fix OCR text, summarise and translate. Always check AI results before saving.",
+aiOpenAdv:"Open advanced settings to add a key",
+aiPrivacyTitle:"Privacy note before using AI:",
+aiPrivacy:"Each time you tap an AI feature, the notice text goes directly from your device to the provider you chose (never through our server — we have no server). You will be asked to confirm before sending; mask your child's full name, student ID and other sensitive details first. Usage is billed to your provider account, so set a spending limit there. Keys stay on your device and are stripped from exported backups.",
+aiRecommend:"Recommended providers (usable in Hong Kong, free first)",
+aiKeys:"My AI keys (up to 5)",
+aiKeysSub:"Pasting a key auto-guesses the provider. Keys are kept for this browsing session only unless you tick remember.",
+aiActions:"Use AI on the notice text above",
+aiExtract:"AI extract details", aiFix:"AI fix OCR text", aiSummary:"AI summary", aiTranslate:"AI translate",
+aiResultLabel:"AI result (may be wrong — please check)", aiApplyText:"Replace notice text with this",
+aiNotSet:"AI extra not enabled: no key added. Basic features work as usual.",
+aiReady:"AI extra enabled (using your own key).",
+aiSlot:"Key slot", aiProvider:"Provider", aiBase:"Base URL", aiModel:"Model",
+aiKey:"API Key", aiKeyPh:"Paste your API key (never share it)",
+aiRemember:"Remember on this device (otherwise session only)",
+aiUseThis:"Use this key", aiTest:"Test connection", aiDeleteKey:"Delete this key",
+aiTesting:"Testing connection…", aiTestOk:"Connection OK — the key works.",
+aiTestFail:"Connection failed: check the key, model name and network. Provider said: ",
+aiNoKey:"Add a key above before using AI features. Basic features are unaffected.",
+aiSendConfirm:"The notice text is about to be sent to your chosen AI provider. Please confirm you have masked your child's full name, student ID and other sensitive details. Send now?",
+aiWorking:"AI is working…", aiFail:"AI failed: ", aiQuotaFail:"The free quota may be used up or the provider is rate-limiting. No need to pay to upgrade — local organising, reminders and calendar export still work; try AI again later or switch to another free model.", aiDoneCheck:"AI result filled in — check every field before confirming. AI can be wrong; do not add it to your calendar unchecked.",
+aiApplied:"Notice text replaced — please check it before organising.",
+aiGuessed:"Provider guessed from the key format — please verify the Base URL and model.",
+aiCustom:"Custom (OpenAI-compatible)",
+provOpenRouter:"First choice, free to start: one key for many models, free :free models, no card needed, works in Hong Kong. Pick a Qwen or DeepSeek free model for Chinese.",
+provDeepSeek:"Strong Chinese, low cost: pay-as-you-go (not permanently free), top-up required; good extraction accuracy.",
+provQwen:"Strong Chinese: Alibaba Qwen international edition, new users usually get free quota; region and payment per official terms.",
+aiSteps:"How to apply: 1) Register via the official link 2) Create a key on the API Keys page 3) Paste it into a slot below 4) Tap Test connection. Never paste your key into chats or share it; set a usage limit.",
+aiOfficial:"Official sign-up page",
+installTitle:"Add to Home Screen, use it like an app",
+installSub:"This is a WebApp: open the link and use it — no install, no sign-in. Add it to your Home Screen for full-screen use. Network is needed the first time; afterwards pasting, organising, reminders and calendar export work offline.",
+installIosT:"iPhone / iPad (Safari)", installIos:"1) Open this page in Safari 2) Tap the Share button at the bottom 3) Choose Add to Home Screen 4) Tap Add — the icon appears on your Home Screen.",
+installAndT:"Android (Chrome)", installAnd:"1) Open this page in Chrome 2) Tap the menu at the top right 3) Choose Install app or Add to Home screen 4) Confirm — the icon appears on your Home Screen.",
+installNote:"Notice and child data stay on your device; being a WebApp does not upload them. The photo OCR / PDF engines download on first use, then work offline from cache; if the download fails you will be told honestly to paste text instead."
+}
+};
+
+/* ===== 本機解析器（純函數，可獨立測試）/ Local parser (pure functions) ===== */
+function normalizeText(s){
+  return String(s||"")
+    .replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);})
+    .replace(/：/g,":").replace(/（/g,"(").replace(/）/g,")")
+    .replace(/\r\n?/g,"\n");
+}
+var CN_NUM={"一":1,"二":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9,"十":10,"廿":20,"卅":30,"零":0};
+function parseCNNum(s){
+  if(!s) return NaN;
+  if(s.length===1) return CN_NUM[s];
+  var total=0,cur=0;
+  for(var i=0;i<s.length;i++){
+    var c=s[i];
+    if(c==="十"){ total+=(cur||1)*10; cur=0; }
+    else if(c==="廿"||c==="卅"){ total+=CN_NUM[c]; cur=0; }
+    else if(CN_NUM[c]!==undefined){ cur=CN_NUM[c]; }
+    else return NaN;
+  }
+  return total+cur;
+}
+function pad2(n){return (n<10?"0":"")+n;}
+function makeISO(y,m,d){
+  if(m<1||m>12||d<1||d>31) return "";
+  var dt=new Date(Date.UTC(y,m-1,d));
+  if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==m-1||dt.getUTCDate()!==d) return "";
+  return y+"-"+pad2(m)+"-"+pad2(d);
+}
+var EN_MONTHS={january:1,february:2,march:3,april:4,may:5,june:6,july:7,august:8,september:9,october:10,november:11,december:12,
+jan:1,feb:2,mar:3,apr:4,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12};
+function findDates(text,todayISO){
+  var found=[],m;
+  function push(index,raw,iso,hasYear){ if(iso) found.push({index:index,raw:raw,iso:iso,hasYear:!!hasYear}); }
+  var today=todayISO?new Date(todayISO+"T00:00:00Z"):new Date();
+  var thisYear=today.getUTCFullYear();
+  function inferYear(mo,da){
+    var iso=makeISO(thisYear,mo,da); if(!iso) return "";
+    var diff=(new Date(iso+"T00:00:00Z")-today)/86400000;
+    if(diff<-30) iso=makeISO(thisYear+1,mo,da);
+    return iso;
+  }
+  var patterns=[
+    {re:/(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*[日號]/g,fn:function(x){return makeISO(+x[1],+x[2],+x[3]);},yr:true},
+    {re:/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/g,fn:function(x){return makeISO(+x[1],+x[2],+x[3]);},yr:true},
+    {re:/(\d{1,2})[\/](\d{1,2})[\/](\d{4})/g,fn:function(x){return makeISO(+x[3],+x[2],+x[1]);},yr:true},
+    {re:/(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?\s+(\d{4})/gi,fn:function(x){return makeISO(+x[3],EN_MONTHS[x[2].toLowerCase()],+x[1]);},yr:true},
+    {re:/(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})/gi,fn:function(x){return makeISO(+x[3],EN_MONTHS[x[1].toLowerCase()],+x[2]);},yr:true},
+    {re:/(\d{1,2})\s*月\s*(\d{1,2})\s*[日號]/g,fn:function(x){return inferYear(+x[1],+x[2]);},yr:false},
+    {re:/([一二三四五六七八九十]{1,3})月([一二三四五六七八九十廿卅]{1,3})[日號]/g,fn:function(x){return inferYear(parseCNNum(x[1]),parseCNNum(x[2]));},yr:false}
+  ];
+  patterns.forEach(function(p){
+    p.re.lastIndex=0;
+    while((m=p.re.exec(text))!==null){ push(m.index,m[0],p.fn(m),p.yr); }
+  });
+  found.sort(function(a,b){return a.index-b.index||b.raw.length-a.raw.length;});
+  var out=[],lastEnd=-1;
+  found.forEach(function(f){
+    if(f.index>=lastEnd){ out.push(f); lastEnd=f.index+f.raw.length; }
+  });
+  return out;
+}
+function findTimes(text){
+  var out=[],m;
+  var re=/(上午|下午|中午|晚上|早上|凌晨)?\s*(\d{1,2})\s*(?::|時|点|點)\s*(\d{1,2}|半)?\s*分?\s*(am|pm)?/gi;
+  while((m=re.exec(text))!==null){
+    var raw=m[0];
+    if(!/[:時点點]/.test(raw)) continue;
+    var h=+m[2]; if(h>23) continue;
+    var min=0;
+    if(m[3]==="半") min=30; else if(m[3]) min=+m[3];
+    if(min>59) continue;
+    var ap=m[1]||"", en=(m[4]||"").toLowerCase();
+    if(en==="pm"&&h<12)h+=12;
+    if(en==="am"&&h===12)h=0;
+    if((ap==="下午"||ap==="晚上")&&h<12)h+=12;
+    if(ap==="中午"&&h<12)h+=12;
+    if((ap==="上午"||ap==="早上"||ap==="凌晨")&&h===12)h=0;
+    out.push({index:m.index,raw:raw,hour:h,min:min,value:pad2(h)+":"+pad2(min),hasAp:!!(ap||en)});
+  }
+  /* 去除重疊/重複位置 */
+  out.sort(function(a,b){return a.index-b.index;});
+  return out.filter(function(t,i){return i===0||t.index>out[i-1].index;});
+}
+function cleanItem(s){
+  return s.replace(/^(請|每位學生|各學生|同學)\s*/,"")
+          .replace(/^[-•*·:：、，,\s]+/,"")
+          .replace(/(等物品|等|。|；|;)$/,"").trim();
+}
+function parseNotice(rawText,todayISO){
+  var text=normalizeText(rawText);
+  var lines=text.split("\n").map(function(l){return l.trim();}).filter(Boolean);
+  var conf={title:"low",date:"low",time:"low",items:"low",fee:"low",deadline:"low",contact:"low",location:"low",notes:"low"};
+  var r={title:"",date:"",time:"",endTime:"",items:[],fee:"",deadline:"",contact:"",location:"",notes:"",confidence:conf};
+
+  /* 標題 */
+  var m=text.match(/(?:活動名稱|主旨|標題)\s*:\s*([^\n]+)/)||text.match(/《([^》]{2,40})》/);
+  if(m){ r.title=m[1].trim(); conf.title="high"; }
+  else{
+    for(var i=0;i<Math.min(lines.length,4);i++){
+      var l=lines[i].replace(/^(通告|Notice)\s*:\s*/i,"").trim();
+      if(/^(敬啟者|Dear|通告編號|編號|日期|Date)\b/i.test(l)) continue;
+      if(/(小學|中學|幼稚園|學校|School|Kindergarten)$/.test(l)&&l.length<=16) continue;
+      if(l.length>=2&&l.length<=40){ r.title=l; conf.title=l.length<=24?"med":"low"; break; }
+    }
+    if(!r.title&&lines.length){ r.title=lines[0].slice(0,30); conf.title="low"; }
+  }
+
+  /* 日期與期限 */
+  var dates=findDates(text,todayISO);
+  var deadlineIdx=-1;
+  dates.forEach(function(d,idx){
+    if(deadlineIdx>=0) return;
+    var before=text.slice(Math.max(0,d.index-34),d.index);
+    var frag=before.split(/[。；;\n]/).pop();
+    var after=text.slice(d.index+d.raw.length,d.index+d.raw.length+8);
+    if(/回條|截止|交回|繳交|繳費|報名|簽回|期限|deadline|on or before|return[^.]{0,20}by|pay[^.]{0,20}by/i.test(frag)
+       ||/^\s*(或之前|之前|前)/.test(after)){
+      /* 同一句講「於X舉行」唔算期限 */
+      if(!/舉行|活動日期|考試日期/.test(frag)) deadlineIdx=idx;
+    }
+  });
+  if(deadlineIdx>=0){ r.deadline=dates[deadlineIdx].iso; conf.deadline=dates[deadlineIdx].hasYear?"high":"med"; }
+  var eventDate=null;
+  dates.forEach(function(d,idx){
+    if(idx===deadlineIdx||eventDate) return;
+    var before=text.slice(Math.max(0,d.index-34),d.index);
+    if(/日期|舉行|活動|考試|旅行|於|將於|on\s*$/i.test(before)||dates.length===1) eventDate=d;
+  });
+  if(!eventDate){ dates.forEach(function(d,idx){ if(idx!==deadlineIdx&&!eventDate) eventDate=d; }); }
+  if(eventDate){ r.date=eventDate.iso; conf.date=eventDate.hasYear?"high":"med"; }
+
+  /* 時間 */
+  var times=findTimes(text);
+  if(times.length){
+    r.time=times[0].value; conf.time=times[0].hasAp?"high":"med";
+    if(times.length>1){
+      var end=times[1];
+      var eh=end.hour;
+      if(!end.hasAp&&eh*60+end.min<=times[0].hour*60+times[0].min&&eh<12) eh+=12;
+      if(eh*60+end.min>times[0].hour*60+times[0].min) r.endTime=pad2(eh)+":"+pad2(end.min);
+    }
+  }
+
+  /* 費用 */
+  if(/(費用全免|全免|免費參加|費用\s*:\s*免費|admission is free|free of charge)/i.test(text)){
+    r.fee="免費"; conf.fee="high";
+  }else{
+    var fm=text.match(/(?:港幣|HK\$|\$)\s*(\d+(?:\.\d{1,2})?)/)
+        ||text.match(/費用[為是]?\s*:?\s*(?:港幣)?\s*(\d+(?:\.\d{1,2})?)\s*元/)
+        ||text.match(/(\d+(?:\.\d{1,2})?)\s*元/);
+    if(fm){ r.fee="HK$"+fm[1]; conf.fee="high"; }
+  }
+
+  /* 要帶物品 */
+  var im=text.match(/(?:攜帶|帶備|請帶|帶齊|攜備|帶同|所需物品|準備好?)(?:以下物品|以下)?[ \t]*:?[ \t]*([^。；;\n]+)/)
+      ||text.match(/please bring\s*:?\s*([^.\n]+)/i)
+      ||text.match(/\bbring\s*:?\s*([^.\n]+)/i);
+  if(im){
+    var seg=im[1].replace(/^(以下物品|以下|：|:)\s*/,"");
+    r.items=seg.split(/[、，,]|及|和|與|\band\b/i).map(cleanItem)
+      .filter(function(s){return s.length>=1&&s.length<=16&&!/回條|費用|元$/.test(s);});
+    if(r.items.length) conf.items="high";
+  }
+  if(!r.items.length){
+    var bullets=lines.filter(function(l){return /^[-•*·]\s+/.test(l);})
+      .map(function(l){return cleanItem(l.replace(/^[-•*·]\s+/,""));})
+      .filter(function(s){return s.length>=1&&s.length<=16;});
+    if(bullets.length){ r.items=bullets; conf.items="med"; }
+  }
+
+  /* 聯絡 */
+  var parts=[];
+  var nm=text.match(/聯絡\s*([^\s，。,、:：]{0,10}?(?:老師|主任|校務處|辦事處|社工))/)
+      ||text.match(/contact\s+((?:Ms|Mr|Mrs|Miss|Dr)\.?\s*[A-Z][a-z]+)/i)
+      ||text.match(/查詢\s*:\s*([^\n，。,]{2,14})/);
+  if(nm) parts.push(nm[1].trim());
+  var em=text.match(/[\w.+-]+@[\w-]+\.[\w.]+/);
+  var ph=text.match(/(?:\+?852[\s-]?)?([23569]\d{3})[\s-]?(\d{4})/);
+  if(ph) parts.push(ph[1]+" "+ph[2]);
+  if(em) parts.push(em[0]);
+  if(parts.length){ r.contact=parts.join(" "); conf.contact=ph||em?"high":"med"; }
+
+  /* 地點 */
+  var lm=text.match(/(?:集合地點|活動地點|地點)\s*[為是]?\s*:\s*([^，。；;\n]+)/)
+      ||text.match(/(?:地點為|地點是)\s*([^，。；;\n]+)/)
+      ||text.match(/[喺在]([^，。；;\n]{2,24}?)舉行/)
+      ||text.match(/於([^，。；;\n]{2,24}?)舉行/)
+      ||text.match(/\bat\s+([A-Z][A-Za-z' ]+?(?:Park|Hall|School|Centre|Center|Garden|Museum|Library|Playground))/);
+  if(lm){
+    var loc=lm[1].trim().replace(/^(學校|本校)(禮堂|操場|課室)/,"$1$2");
+    if(loc&&!/\d{4}|年|月|日|時/.test(loc)){ r.location=loc; conf.location=/地點/.test(lm[0])?"high":"med"; }
+  }
+
+  /* 備註 */
+  var notes=[];
+  lines.forEach(function(l){
+    var nm2=l.match(/^(?:備註|注意|溫馨提示|Note)\s*:\s*(.+)$/i);
+    if(nm2) notes.push(nm2[1].trim());
+  });
+  if(notes.length){ r.notes=notes.join(" "); conf.notes="high"; }
+
+  return r;
+}
+function splitBatch(text){
+  return String(text||"").split(/\n\s*-{3,}\s*\n/).map(function(s){return s.trim();}).filter(Boolean);
+}
+function buildChecklist(rec,dict){
+  var tasks=[];
+  if(rec.deadline) tasks.push(dict.taskReply.replace("{d}",rec.deadline));
+  if(rec.fee&&rec.fee!=="免費") tasks.push(dict.taskFee.replace("{f}",rec.fee));
+  if(rec.items&&rec.items.length) tasks.push(dict.taskBring.replace("{i}",rec.items.join("、")));
+  return tasks;
+}
+function icsEscape(s){
+  return String(s||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");
+}
+function foldLine(line){
+  var out=[],cur=line;
+  while(cur.length>68){ out.push(cur.slice(0,68)); cur=" "+cur.slice(68); }
+  out.push(cur);
+  return out.join("\r\n");
+}
+function buildICS(rec,stamp){
+  if(!rec.date) return "";
+  var d=rec.date.replace(/-/g,"");
+  var lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//SchoolNoticeHelper//v1.0.0//ZH","CALSCALE:GREGORIAN","BEGIN:VEVENT"];
+  var uid="snh-"+d+"-"+Math.abs(hashCode((rec.title||"")+(rec.childName||"")))+"@local";
+  lines.push("UID:"+uid);
+  lines.push("DTSTAMP:"+(stamp||"20260101T000000Z"));
+  if(rec.time){
+    var st=rec.time.replace(":","")+"00";
+    lines.push("DTSTART:"+d+"T"+st);
+    var end=rec.endTime;
+    if(!end||end<=rec.time){
+      var h=+rec.time.slice(0,2)+1; if(h>23)h=23;
+      end=pad2(h)+":"+rec.time.slice(3,5);
+    }
+    lines.push("DTEND:"+d+"T"+end.replace(":","")+"00");
+  }else{
+    lines.push("DTSTART;VALUE=DATE:"+d);
+    var nx=new Date(rec.date+"T00:00:00Z"); nx.setUTCDate(nx.getUTCDate()+1);
+    lines.push("DTEND;VALUE=DATE:"+nx.getUTCFullYear()+pad2(nx.getUTCMonth()+1)+pad2(nx.getUTCDate()));
+  }
+  var summary=(rec.childName?"["+rec.childName+"] ":"")+(rec.title||"School notice");
+  lines.push("SUMMARY:"+icsEscape(summary));
+  if(rec.location) lines.push("LOCATION:"+icsEscape(rec.location));
+  var desc=[];
+  if(rec.items&&rec.items.length) desc.push("Items: "+rec.items.join(", "));
+  if(rec.fee) desc.push("Fee: "+rec.fee);
+  if(rec.deadline) desc.push("Reply/deadline: "+rec.deadline);
+  if(rec.contact) desc.push("Contact: "+rec.contact);
+  if(rec.notes) desc.push(rec.notes);
+  if(desc.length) lines.push("DESCRIPTION:"+icsEscape(desc.join("\n")));
+  lines.push("BEGIN:VALARM","TRIGGER:-P1D","ACTION:DISPLAY","DESCRIPTION:"+icsEscape(summary),"END:VALARM");
+  lines.push("END:VEVENT","END:VCALENDAR");
+  return lines.map(foldLine).join("\r\n")+"\r\n";
+}
+function hashCode(s){var h=0;for(var i=0;i<s.length;i++){h=(h<<5)-h+s.charCodeAt(i);h|=0;}return h;}
+function csvEscape(v){
+  var s=String(v==null?"":v);
+  return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+}
+function buildCSV(records){
+  var head=["child","title","date","time","endTime","items","fee","deadline","contact","location","notes"];
+  var rows=[head.join(",")];
+  (records||[]).forEach(function(r){
+    rows.push([r.childName||"",r.title||"",r.date||"",r.time||"",r.endTime||"",
+      (r.items||[]).join("; "),r.fee||"",r.deadline||"",r.contact||"",r.location||"",r.notes||""]
+      .map(csvEscape).join(","));
+  });
+  return "\uFEFF"+rows.join("\r\n")+"\r\n";
+}
+
+/* ===== 可選 AI Key（純函數）/ Optional AI key helpers ===== */
+var AI_MAX_KEYS=5;
+var AI_PROVIDERS=[
+ {id:"openrouter",name:"OpenRouter",base:"https://openrouter.ai/api/v1",model:"qwen/qwen3-32b:free",url:"https://openrouter.ai/keys",descKey:"provOpenRouter"},
+ {id:"deepseek",name:"DeepSeek",base:"https://api.deepseek.com",model:"deepseek-chat",url:"https://platform.deepseek.com/api_keys",descKey:"provDeepSeek"},
+ {id:"qwen",name:"Qwen（通義千問）",base:"https://dashscope-intl.aliyuncs.com/compatible-mode/v1",model:"qwen-plus",url:"https://bailian.console.aliyun.com/",descKey:"provQwen"},
+ {id:"custom",name:"Custom",base:"",model:"",url:"",descKey:""}
+];
+function guessProvider(key){
+  key=String(key||"").trim();
+  if(/^sk-or-/.test(key)) return "openrouter";
+  if(/^sk-[A-Za-z0-9]{20,}$/.test(key)) return "deepseek";
+  return "";
+}
+function maskKey(key){
+  key=String(key||"");
+  if(key.length<=8) return key?"••••":"";
+  return key.slice(0,4)+"••••"+key.slice(-4);
+}
+function stripSecrets(obj){
+  if(Array.isArray(obj)) return obj.map(stripSecrets);
+  if(obj&&typeof obj==="object"){
+    var out={};
+    Object.keys(obj).forEach(function(k){
+      if(/api_?key|secret|password|token/i.test(k)) return;
+      out[k]=stripSecrets(obj[k]);
+    });
+    return out;
+  }
+  return obj;
+}
+function parseAIExtract(text){
+  var s=String(text||"");
+  var a=s.indexOf("{"), b=s.lastIndexOf("}");
+  if(a<0||b<=a) return null;
+  try{
+    var o=JSON.parse(s.slice(a,b+1));
+    var rec={title:"",date:"",time:"",endTime:"",deadline:"",fee:"",location:"",contact:"",items:[],notes:"",confidence:{}};
+    ["title","date","time","endTime","deadline","fee","location","contact","notes"].forEach(function(k){
+      if(o[k]!=null) rec[k]=String(o[k]).trim();
+      rec.confidence[k]="med";
+    });
+    if(Array.isArray(o.items)) rec.items=o.items.map(function(x){return String(x).trim();}).filter(Boolean);
+    else if(o.items) rec.items=String(o.items).split(/[、,，;；\n]/).map(function(x){return x.trim();}).filter(Boolean);
+    rec.confidence.items="med";
+    if(rec.date&&!/^\d{4}-\d{2}-\d{2}$/.test(rec.date)){ rec.date=""; rec.confidence.date="low"; }
+    if(rec.deadline&&!/^\d{4}-\d{2}-\d{2}$/.test(rec.deadline)){ rec.deadline=""; rec.confidence.deadline="low"; }
+    return rec;
+  }catch(e){ return null; }
+}
+/*PURE-END*/
+
+/* ===== 介面邏輯 / UI logic ===== */
+var LS={lang:"snh_lang",mode:"snh_mode",fs:"snh_fs",contrast:"snh_contrast",motion:"snh_motion",
+        children:"snh_children",activeChild:"snh_active_child",records:"snh_records"};
+function lsGet(k,def){try{var v=localStorage.getItem(k);return v===null?def:JSON.parse(v);}catch(e){return def;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function $(id){return document.getElementById(id);}
+var state={
+  lang:lsGet(LS.lang,"zh-Hant"),
+  mode:lsGet(LS.mode,"simple"),
+  children:lsGet(LS.children,[]),
+  activeChild:lsGet(LS.activeChild,""),
+  records:lsGet(LS.records,[]),
+  current:null, currentId:null, imgBitmap:null, imgFile:null, pdfFile:null, speaking:false
+};
+if(!I18N[state.lang]) state.lang="zh-Hant";
+function t(k){return (I18N[state.lang]&&I18N[state.lang][k])||I18N["zh-Hant"][k]||k;}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function activeChildObj(){
+  for(var i=0;i<state.children.length;i++) if(state.children[i].id===state.activeChild) return state.children[i];
+  return state.children[0]||null;
+}
+function applyLang(){
+  document.documentElement.lang=state.lang;
+  document.title=t("appTitle");
+  document.querySelectorAll("[data-i18n]").forEach(function(el){el.textContent=t(el.getAttribute("data-i18n"));});
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){el.placeholder=t(el.getAttribute("data-i18n-ph"));});
+  document.querySelectorAll("[data-lang]").forEach(function(b){
+    b.setAttribute("aria-pressed",b.getAttribute("data-lang")===state.lang?"true":"false");});
+  renderChildren(); renderHistory(); renderAI();
+  if(state.current&&!$("panel2").hidden) renderFields(state.current);
+  if(state.current&&!$("panel3").hidden) renderSummary();
+}
+function applyMode(){
+  document.body.classList.toggle("advanced",state.mode==="advanced");
+  $("modeSimple").setAttribute("aria-pressed",state.mode==="simple"?"true":"false");
+  $("modeAdvanced").setAttribute("aria-pressed",state.mode==="advanced"?"true":"false");
+  var ar=$("aiSimpleRow"); if(ar) ar.style.display=state.mode==="advanced"?"none":"flex";
+}
+function applySettings(){
+  var fs=lsGet(LS.fs,"m");
+  document.body.classList.remove("fs-s","fs-m","fs-l"); document.body.classList.add("fs-"+fs);
+  document.querySelectorAll("[data-fs]").forEach(function(b){
+    b.setAttribute("aria-pressed",b.getAttribute("data-fs")===fs?"true":"false");});
+  var c=!!lsGet(LS.contrast,false), mo=!!lsGet(LS.motion,false);
+  document.body.classList.toggle("contrast",c);
+  document.body.classList.toggle("reduce-motion",mo);
+  $("contrastBtn").setAttribute("aria-pressed",c?"true":"false");
+  $("motionBtn").setAttribute("aria-pressed",mo?"true":"false");
+}
+function showStep(n){
+  [1,2,3].forEach(function(i){
+    $("panel"+i).hidden=i!==n;
+    var ind=$("stepInd"+i);
+    ind.classList.toggle("active",i===n);
+    ind.classList.toggle("done",i<n);
+  });
+  window.scrollTo({top:0,behavior:document.body.classList.contains("reduce-motion")?"auto":"smooth"});
+}
+function showMsg(id,text,kind){
+  var el=$(id); el.textContent=text;
+  el.className="msg show "+(kind==="warn"?"msg-warn":"msg-ok");
+}
+function renderChildren(){
+  var bar=$("childBar"); bar.innerHTML="";
+  var act=activeChildObj();
+  state.children.forEach(function(ch){
+    var b=document.createElement("button");
+    b.type="button"; b.className="child-chip";
+    b.setAttribute("aria-pressed",act&&act.id===ch.id?"true":"false");
+    b.innerHTML='<span class="dot" style="background:'+esc(ch.color)+'"></span>'+esc(ch.name);
+    b.addEventListener("click",function(){
+      state.activeChild=ch.id; lsSet(LS.activeChild,ch.id); renderChildren();
+    });
+    var rm=document.createElement("span");
+    rm.textContent="✕"; rm.title=t("removeChild"); rm.setAttribute("aria-label",t("removeChild"));
+    rm.style.cssText="margin-left:4px;color:var(--muted);font-size:.85em";
+    rm.addEventListener("click",function(ev){
+      ev.stopPropagation();
+      state.children=state.children.filter(function(c){return c.id!==ch.id;});
+      if(state.activeChild===ch.id) state.activeChild=state.children.length?state.children[0].id:"";
+      lsSet(LS.children,state.children); lsSet(LS.activeChild,state.activeChild);
+      renderChildren(); renderHistory();
+    });
+    b.appendChild(rm);
+    bar.appendChild(b);
+  });
+  var add=document.createElement("button");
+  add.type="button"; add.className="child-chip"; add.textContent=t("addChild");
+  add.addEventListener("click",function(){
+    $("childForm").classList.toggle("open"); $("childName").focus();
+  });
+  bar.appendChild(add);
+}
+var FIELDS=[
+  {key:"title",label:"fTitle",type:"text"},
+  {key:"date",label:"fDate",type:"date"},
+  {key:"time",label:"fTime",type:"time"},
+  {key:"endTime",label:"fEndTime",type:"time"},
+  {key:"deadline",label:"fDeadline",type:"date"},
+  {key:"fee",label:"fFee",type:"text"},
+  {key:"location",label:"fLocation",type:"text"},
+  {key:"contact",label:"fContact",type:"text"},
+  {key:"items",label:"fItems",type:"items"},
+  {key:"notes",label:"fNotes",type:"textarea"}
+];
+function confBadge(level){
+  var label=level==="high"?t("confHigh"):level==="med"?t("confMed"):t("confLow");
+  return '<span class="badge badge-'+level+'">'+esc(label)+'</span>';
+}
+function renderFields(rec){
+  var grid=$("fieldGrid"); grid.innerHTML="";
+  FIELDS.forEach(function(f){
+    var wrap=document.createElement("div"); wrap.className="field";
+    var level=(rec.confidence&&rec.confidence[f.key])||(rec[f.key]?"med":"low");
+    if(f.key==="endTime") level=rec.endTime?"med":"low";
+    var id="fld_"+f.key;
+    var html='<label class="flabel" for="'+id+'">'+esc(t(f.label))+confBadge(level)+"</label>";
+    if(f.type==="items"){
+      html+='<textarea id="'+id+'" style="min-height:110px">'+esc((rec.items||[]).join("\n"))+"</textarea>"
+           +'<p class="sub" style="margin-top:6px">'+esc(t("itemsHint"))+"</p>";
+    }else if(f.type==="textarea"){
+      html+='<textarea id="'+id+'" style="min-height:80px">'+esc(rec.notes||"")+"</textarea>";
+    }else{
+      html+='<input type="'+f.type+'" id="'+id+'" value="'+esc(rec[f.key]||"")+'">';
+    }
+    wrap.innerHTML=html;
+    grid.appendChild(wrap);
+  });
+}
+function readFields(){
+  var rec=state.current||{};
+  FIELDS.forEach(function(f){
+    var el=$("fld_"+f.key); if(!el) return;
+    if(f.key==="items"){
+      rec.items=el.value.split("\n").map(function(s){return s.trim();}).filter(Boolean);
+    }else{
+      rec[f.key]=el.value.trim();
+    }
+  });
+  var ch=activeChildObj();
+  rec.childId=ch?ch.id:""; rec.childName=ch?ch.name:""; rec.childColor=ch?ch.color:"#999999";
+  return rec;
+}
+function saveRecord(rec){
+  if(state.currentId){
+    for(var i=0;i<state.records.length;i++){
+      if(state.records[i].id===state.currentId){ state.records[i]=Object.assign({},rec,{id:state.currentId}); break; }
+    }
+  }else{
+    state.currentId="r"+Date.now()+"_"+Math.floor(Math.random()*1e6);
+    state.records.unshift(Object.assign({},rec,{id:state.currentId,savedAt:new Date().toISOString()}));
+  }
+  lsSet(LS.records,state.records);
+  renderHistory();
+}
+function summaryRows(rec){
+  var rows=[];
+  var ch=rec.childName||"";
+  if(ch) rows.push([t("forChild"),ch]);
+  rows.push([t("fTitle"),rec.title||"—"]);
+  rows.push([t("dateWord"),(rec.date||t("dateTbd"))+(rec.time?" "+rec.time:"")+(rec.endTime?" – "+rec.endTime:"")]);
+  if(rec.location) rows.push([t("locationWord"),rec.location]);
+  if(rec.items&&rec.items.length) rows.push([t("itemsWord"),rec.items.join("、")]);
+  if(rec.fee) rows.push([t("feeWord"),rec.fee==="免費"?t("freeText"):rec.fee]);
+  if(rec.deadline) rows.push([t("deadlineWord"),rec.deadline]);
+  if(rec.contact) rows.push([t("contactWord"),rec.contact]);
+  if(rec.notes) rows.push([t("notesWord"),rec.notes]);
+  return rows;
+}
+function renderSummary(){
+  var rec=state.current; if(!rec) return;
+  $("summaryBig").innerHTML=summaryRows(rec).map(function(r){
+    return '<div class="row"><span class="k">'+esc(r[0])+'</span><span>'+esc(r[1])+"</span></div>";
+  }).join("");
+  var tasks=buildChecklist(rec,I18N[state.lang]);
+  var ul=$("checkList"); ul.innerHTML="";
+  if(!tasks.length){
+    var li=document.createElement("li"); li.textContent="—"; ul.appendChild(li);
+  }
+  tasks.forEach(function(task,i){
+    var li=document.createElement("li");
+    var cb=document.createElement("input"); cb.type="checkbox"; cb.id="task"+i;
+    var lab=document.createElement("label"); lab.htmlFor="task"+i; lab.textContent=task;
+    cb.addEventListener("change",function(){ lab.classList.toggle("done-text",cb.checked); });
+    li.appendChild(cb); li.appendChild(lab); ul.appendChild(li);
+  });
+  /* 列印區 */
+  $("printArea").innerHTML="<h1>"+esc(rec.title||t("appTitle"))+"</h1>"
+    +summaryRows(rec).map(function(r){
+        return '<div class="row"><span class="k">'+esc(r[0])+'</span><span>'+esc(r[1])+"</span></div>";}).join("")
+    +"<h2>"+esc(t("checklist"))+"</h2>"
+    +tasks.map(function(task){return '<div class="check">☐ '+esc(task)+"</div>";}).join("");
+}
+function renderHistory(){
+  var list=$("histList"); if(!list) return;
+  var q=($("searchBox")?$("searchBox").value:"").trim().toLowerCase();
+  var recs=state.records.filter(function(r){
+    if(!q) return true;
+    return JSON.stringify(r).toLowerCase().indexOf(q)>=0;
+  });
+  if(!recs.length){ list.innerHTML='<p class="sub">'+esc(t("noHistory"))+"</p>"; return; }
+  list.innerHTML="";
+  recs.forEach(function(r){
+    var div=document.createElement("div"); div.className="hist-item";
+    div.innerHTML='<span class="dot" style="background:'+esc(r.childColor||"#999")+'"></span>'
+      +'<div class="grow"><h3>'+esc(r.title||"—")+"</h3><p>"
+      +esc((r.childName?r.childName+" · ":"")+(r.date||t("dateTbd"))+(r.deadline?" · "+t("deadlineWord")+": "+r.deadline:"")+(r.fee?" · "+r.fee:""))
+      +"</p></div>";
+    var view=document.createElement("button");
+    view.type="button"; view.className="btn btn-ghost btn-small"; view.textContent=t("viewBtn");
+    view.addEventListener("click",function(){
+      state.current=JSON.parse(JSON.stringify(r)); state.currentId=r.id;
+      renderSummary(); showStep(3);
+    });
+    var del=document.createElement("button");
+    del.type="button"; del.className="btn btn-ghost btn-small"; del.textContent=t("deleteBtn");
+    del.addEventListener("click",function(){
+      state.records=state.records.filter(function(x){return x.id!==r.id;});
+      lsSet(LS.records,state.records); renderHistory();
+    });
+    div.appendChild(view); div.appendChild(del);
+    list.appendChild(div);
+  });
+}
+function download(name,content,type){
+  var blob=new Blob([content],{type:type||"text/plain;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
+}
+function todayLocalISO(){
+  var d=new Date();
+  return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());
+}
+
+/* ===== 可選本機 OCR / PDF（用戶撳掣先下載引擎，檔案唔上傳） ===== */
+function loadScript(src){
+  return new Promise(function(resolve,reject){
+    var s=document.createElement("script"); s.src=src;
+    s.onload=function(){resolve();}; s.onerror=function(){reject(new Error(src));};
+    document.head.appendChild(s);
+  });
+}
+function runOcrLib(){
+  if(!state.imgFile){ $("ocrMsg").textContent=t("ocrNoImg"); return; }
+  if(!window.confirm(t("ocrLibConfirm"))) return;
+  $("ocrMsg").textContent=t("ocrLibLoading");
+  var ready=window.Tesseract?Promise.resolve():loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");
+  ready.then(function(){
+    return window.Tesseract.recognize(state.imgFile,"chi_tra+chi_sim+eng");
+  }).then(function(res){
+    var text=(res&&res.data&&res.data.text||"").trim();
+    if(text){ $("noticeText").value=text; $("ocrMsg").textContent=t("ocrDone"); $("noticeText").focus(); }
+    else $("ocrMsg").textContent=t("ocrLibFail");
+  }).catch(function(){ $("ocrMsg").textContent=t("ocrLibFail"); });
+}
+function runPdfText(){
+  if(!state.pdfFile){ $("ocrMsg").textContent=t("pdfNoFile"); return; }
+  if(!window.confirm(t("pdfConfirm"))) return;
+  $("ocrMsg").textContent=t("pdfLoading");
+  var ready=window.pdfjsLib?Promise.resolve():loadScript("https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js");
+  ready.then(function(){
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+    return state.pdfFile.arrayBuffer();
+  }).then(function(buf){
+    return window.pdfjsLib.getDocument({data:buf}).promise;
+  }).then(function(pdf){
+    var pages=[];
+    var chain=Promise.resolve();
+    for(var i=1;i<=pdf.numPages;i++)(function(n){
+      chain=chain.then(function(){return pdf.getPage(n);}).then(function(page){return page.getTextContent();})
+        .then(function(tc){ pages.push(tc.items.map(function(it){return it.str;}).join(" ")); });
+    })(i);
+    return chain.then(function(){return pages.join("\n\n").trim();});
+  }).then(function(text){
+    if(text&&text.replace(/\s/g,"").length>=10){ $("noticeText").value=text; $("ocrMsg").textContent=t("pdfDone"); $("noticeText").focus(); }
+    else $("ocrMsg").textContent=t("pdfScanned");
+  }).catch(function(){ $("ocrMsg").textContent=t("pdfFail"); });
+}
+
+/* ===== 可選 AI Key（最多 5 個，只存裝置） ===== */
+var AI_LS="snh_ai_slots_local", AI_SS="snh_ai_slots_session";
+function emptySlots(){
+  var a=[]; for(var i=0;i<AI_MAX_KEYS;i++) a.push({provider:"openrouter",base:AI_PROVIDERS[0].base,model:AI_PROVIDERS[0].model,key:"",remember:false,use:i===0});
+  return a;
+}
+function loadSlots(){
+  var slots=emptySlots();
+  try{
+    var local=JSON.parse(localStorage.getItem(AI_LS)||"[]");
+    var sess=JSON.parse(sessionStorage.getItem(AI_SS)||"[]");
+    for(var i=0;i<AI_MAX_KEYS;i++){
+      if(sess[i]&&sess[i].key) slots[i]=Object.assign(slots[i],sess[i]);
+      else if(local[i]&&local[i].key) slots[i]=Object.assign(slots[i],local[i]);
+    }
+  }catch(e){}
+  return slots;
+}
+var aiSlots=loadSlots();
+function saveSlots(){
+  var local=aiSlots.map(function(s){return s.remember?s:{provider:s.provider,base:s.base,model:s.model,key:"",remember:false,use:s.use};});
+  var sess=aiSlots.map(function(s){return s.remember?{provider:s.provider,base:s.base,model:s.model,key:"",remember:true,use:s.use}:s;});
+  try{localStorage.setItem(AI_LS,JSON.stringify(local));}catch(e){}
+  try{sessionStorage.setItem(AI_SS,JSON.stringify(sess));}catch(e){}
+}
+function activeSlot(){
+  for(var i=0;i<aiSlots.length;i++) if(aiSlots[i].use&&aiSlots[i].key) return aiSlots[i];
+  for(var j=0;j<aiSlots.length;j++) if(aiSlots[j].key) return aiSlots[j];
+  return null;
+}
+function providerById(id){
+  for(var i=0;i<AI_PROVIDERS.length;i++) if(AI_PROVIDERS[i].id===id) return AI_PROVIDERS[i];
+  return AI_PROVIDERS[AI_PROVIDERS.length-1];
+}
+function renderAI(){
+  var status=$("aiStatus"); if(!status) return;
+  status.textContent=activeSlot()?t("aiReady"):t("aiNotSet");
+  var pl=$("providerList"); pl.innerHTML="";
+  AI_PROVIDERS.filter(function(pr){return pr.id!=="custom";}).forEach(function(pr){
+    var d=document.createElement("div"); d.className="provider-card";
+    d.innerHTML="<b>"+esc(pr.name)+"</b><p style='margin:6px 0'>"+esc(t(pr.descKey))+"</p>"
+      +"<p style='margin:6px 0' class='privacy'>"+esc(t("aiSteps"))+"</p>"
+      +'<a href="'+esc(pr.url)+'" target="_blank" rel="noopener noreferrer">'+esc(t("aiOfficial"))+"："+esc(pr.name)+"</a>";
+    pl.appendChild(d);
+  });
+  var box=$("aiSlots"); box.innerHTML="";
+  aiSlots.forEach(function(slot,i){
+    var d=document.createElement("div"); d.className="ai-slot";
+    var opts=AI_PROVIDERS.map(function(pr){
+      var label=pr.id==="custom"?t("aiCustom"):pr.name;
+      return '<option value="'+pr.id+'"'+(slot.provider===pr.id?" selected":"")+">"+esc(label)+"</option>";
+    }).join("");
+    d.innerHTML="<h3>"+esc(t("aiSlot"))+" "+(i+1)+(slot.key?" · "+esc(maskKey(slot.key)):"")+"</h3>"
+      +'<div class="ai-grid">'
+      +'<div class="field"><label class="flabel" for="aiProv'+i+'">'+esc(t("aiProvider"))+'</label><select id="aiProv'+i+'">'+opts+"</select></div>"
+      +'<div class="field"><label class="flabel" for="aiModel'+i+'">'+esc(t("aiModel"))+'</label><input type="text" id="aiModel'+i+'" value="'+esc(slot.model)+'"></div>'
+      +'<div class="field"><label class="flabel" for="aiBase'+i+'">'+esc(t("aiBase"))+'</label><input type="text" id="aiBase'+i+'" value="'+esc(slot.base)+'"></div>'
+      +'<div class="field"><label class="flabel" for="aiKey'+i+'">'+esc(t("aiKey"))+'</label><input type="password" id="aiKey'+i+'" value="'+esc(slot.key)+'" placeholder="'+esc(t("aiKeyPh"))+'" autocomplete="off"></div>'
+      +"</div>"
+      +'<label class="checkline"><input type="radio" name="aiUse" id="aiUse'+i+'"'+(slot.use?" checked":"")+"> "+esc(t("aiUseThis"))+"</label>"
+      +'<label class="checkline"><input type="checkbox" id="aiRem'+i+'"'+(slot.remember?" checked":"")+"> "+esc(t("aiRemember"))+"</label>"
+      +'<div class="btn-row"><button type="button" class="btn btn-ghost btn-small" id="aiTest'+i+'">'+esc(t("aiTest"))+'</button>'
+      +'<button type="button" class="btn btn-ghost btn-small" id="aiDel'+i+'">'+esc(t("aiDeleteKey"))+"</button></div>"
+      +'<p class="privacy" id="aiMsg'+i+'" aria-live="polite" style="margin:8px 0 0"></p>';
+    box.appendChild(d);
+    function sync(){
+      slot.provider=$("aiProv"+i).value; slot.base=$("aiBase"+i).value.trim();
+      slot.model=$("aiModel"+i).value.trim(); slot.key=$("aiKey"+i).value.trim();
+      slot.remember=$("aiRem"+i).checked; slot.use=$("aiUse"+i).checked;
+      if(slot.use) aiSlots.forEach(function(s,j){ if(j!==i) s.use=false; });
+      saveSlots();
+      $("aiStatus").textContent=activeSlot()?t("aiReady"):t("aiNotSet");
+    }
+    $("aiProv"+i).addEventListener("change",function(){
+      var pr=providerById(this.value);
+      if(pr.id!=="custom"){ $("aiBase"+i).value=pr.base; $("aiModel"+i).value=pr.model; }
+      sync();
+    });
+    ["aiBase","aiModel","aiRem","aiUse"].forEach(function(pre){
+      $(pre+i).addEventListener("change",sync);
+    });
+    $("aiKey"+i).addEventListener("change",function(){
+      var g=guessProvider(this.value);
+      if(g&&g!==$("aiProv"+i).value){
+        $("aiProv"+i).value=g; var pr=providerById(g);
+        $("aiBase"+i).value=pr.base; $("aiModel"+i).value=pr.model;
+        $("aiMsg"+i).textContent=t("aiGuessed");
+      }
+      sync();
+    });
+    $("aiDel"+i).addEventListener("click",function(){
+      aiSlots[i]=emptySlots()[i]; aiSlots[i].use=i===0; saveSlots(); renderAI();
+    });
+    $("aiTest"+i).addEventListener("click",function(){
+      sync();
+      var msg=$("aiMsg"+i);
+      if(!slot.key){ msg.textContent=t("aiNoKey"); return; }
+      msg.textContent=t("aiTesting");
+      aiChat(slot,"Reply with OK only.").then(function(){ msg.textContent=t("aiTestOk"); })
+        .catch(function(e){ msg.textContent=t("aiTestFail")+(e&&e.message?e.message:e); });
+    });
+  });
+}
+function aiChat(slot,prompt){
+  var base=String(slot.base||"").replace(/\/+$/,"");
+  return fetch(base+"/chat/completions",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+slot.key},
+    body:JSON.stringify({model:slot.model,messages:[{role:"user",content:prompt}],temperature:0.2})
+  }).then(function(r){
+    return r.text().then(function(txt){
+      if(!r.ok) throw new Error("HTTP "+r.status+" "+txt.slice(0,160));
+      var data; try{data=JSON.parse(txt);}catch(e){throw new Error(txt.slice(0,160));}
+      var c=data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
+      if(!c) throw new Error(txt.slice(0,160));
+      return c;
+    });
+  });
+}
+function runAI(kind){
+  var slot=activeSlot();
+  if(!slot){ showMsg("msgAi",t("aiNoKey"),"warn"); return; }
+  var text=$("noticeText").value.trim();
+  if(!text){ showMsg("msgAi",t("needText"),"warn"); return; }
+  if(!window.confirm(t("aiSendConfirm"))) return;
+  showMsg("msgAi",t("aiWorking"),"ok");
+  var langName=state.lang==="en"?"English":state.lang==="zh-Hans"?"简体中文":"繁體中文（香港）";
+  var prompt="";
+  if(kind==="extract"){
+    prompt="Extract school notice details. Reply ONLY with JSON, no markdown: "
+      +'{"title":"","date":"YYYY-MM-DD","time":"HH:MM","endTime":"HH:MM","deadline":"YYYY-MM-DD","fee":"","location":"","contact":"","items":[],"notes":""}'
+      +" Use empty string if unknown. Today is "+todayLocalISO()+". Notice:\n"+text;
+  }else if(kind==="fix"){
+    prompt="Fix OCR errors in this school notice. Keep the original language and meaning, do not add information. Reply with the corrected text only:\n"+text;
+  }else if(kind==="summary"){
+    prompt="Summarise this school notice in "+langName+" in at most 5 short bullet points for a parent (date, items to bring, fee, reply deadline):\n"+text;
+  }else{
+    prompt="Translate this school notice into "+langName+". Keep dates, fees and names accurate. Reply with the translation only:\n"+text;
+  }
+  aiChat(slot,prompt).then(function(out){
+    if(kind==="extract"){
+      var rec=parseAIExtract(out);
+      if(!rec){ $("aiResult").value=out; showMsg("msgAi",t("aiFail")+"JSON","warn"); return; }
+      $("aiResult").value=out;
+      state.current=rec; state.currentId=null;
+      renderFields(rec); showStep(2);
+      showMsg("msg2",t("aiDoneCheck"),"warn");
+    }else{
+      $("aiResult").value=out;
+      showMsg("msgAi",t("aiDoneCheck"),"ok");
+    }
+  }).catch(function(e){ var m=String(e&&e.message?e.message:e); if(/429|quota|rate.?limit|insufficient|balance|額度|额度/i.test(m)){ showMsg("msgAi",t("aiQuotaFail"),"warn"); }else{ showMsg("msgAi",t("aiFail")+m,"warn"); } });
+}
+
+function init(){
+  applySettings(); applyMode(); applyLang();
+  document.querySelectorAll("[data-lang]").forEach(function(b){
+    b.addEventListener("click",function(){
+      state.lang=b.getAttribute("data-lang"); lsSet(LS.lang,state.lang); applyLang();
+    });
+  });
+  $("modeSimple").addEventListener("click",function(){state.mode="simple";lsSet(LS.mode,state.mode);applyMode();});
+  $("modeAdvanced").addEventListener("click",function(){state.mode="advanced";lsSet(LS.mode,state.mode);applyMode();});
+  document.querySelectorAll("[data-fs]").forEach(function(b){
+    b.addEventListener("click",function(){lsSet(LS.fs,b.getAttribute("data-fs"));applySettings();});
+  });
+  $("contrastBtn").addEventListener("click",function(){lsSet(LS.contrast,!lsGet(LS.contrast,false));applySettings();});
+  $("motionBtn").addEventListener("click",function(){lsSet(LS.motion,!lsGet(LS.motion,false));applySettings();});
+
+  $("childForm").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var name=$("childName").value.trim(); if(!name) return;
+    var ch={id:"c"+Date.now(),name:name,color:$("childColor").value};
+    state.children.push(ch); state.activeChild=ch.id;
+    lsSet(LS.children,state.children); lsSet(LS.activeChild,ch.id);
+    $("childName").value=""; $("childForm").classList.remove("open");
+    renderChildren();
+  });
+
+  $("sampleBtn").addEventListener("click",function(){ $("noticeText").value=t("sampleText"); $("noticeText").focus(); });
+  document.querySelectorAll("[data-tpl]").forEach(function(b){
+    b.addEventListener("click",function(){
+      $("noticeText").value=t(b.getAttribute("data-tpl"));
+      showStep(1); $("noticeText").focus();
+    });
+  });
+
+  $("fileInput").addEventListener("change",function(){
+    var file=this.files&&this.files[0]; if(!file) return;
+    if(file.type==="application/pdf"||/\.pdf$/i.test(file.name)){
+      state.pdfFile=file;
+      $("imgPreview").style.display="none"; state.imgBitmap=null;
+      $("ocrMsg").textContent=t("pdfMsg");
+    }else if(/^image\//.test(file.type)){
+      state.imgFile=file;
+      var url=URL.createObjectURL(file);
+      var img=$("imgPreview"); img.src=url; img.style.display="block";
+      img.alt=file.name;
+      if(window.createImageBitmap){
+        createImageBitmap(file).then(function(bm){state.imgBitmap=bm;}).catch(function(){state.imgBitmap=null;});
+      }
+      $("ocrMsg").textContent=t("imgMsg");
+    }
+  });
+  $("ocrTryBtn").addEventListener("click",function(){
+    if(!("TextDetector" in window)){
+      $("ocrMsg").textContent=t("ocrNone"); return;
+    }
+    if(!state.imgBitmap){ $("ocrMsg").textContent=t("imgMsg"); return; }
+    try{
+      var detector=new window.TextDetector();
+      detector.detect(state.imgBitmap).then(function(blocks){
+        var text=blocks.map(function(b){return b.rawValue;}).join("\n").trim();
+        if(text){ $("noticeText").value=text; $("ocrMsg").textContent=t("ocrDone"); }
+        else $("ocrMsg").textContent=t("ocrFail");
+      }).catch(function(){ $("ocrMsg").textContent=t("ocrFail"); });
+    }catch(e){ $("ocrMsg").textContent=t("ocrFail"); }
+  });
+
+  $("parseBtn").addEventListener("click",function(){
+    var text=$("noticeText").value.trim();
+    if(!text){ showMsg("msg1",t("needText"),"warn"); $("noticeText").focus(); return; }
+    state.current=parseNotice(text,todayLocalISO());
+    state.currentId=null;
+    renderFields(state.current);
+    showStep(2);
+  });
+  $("batchBtn").addEventListener("click",function(){
+    var parts=splitBatch($("batchText").value);
+    if(!parts.length){ showMsg("msg1",t("needText"),"warn"); return; }
+    var ch=activeChildObj();
+    parts.forEach(function(p){
+      var rec=parseNotice(p,todayLocalISO());
+      rec.childId=ch?ch.id:""; rec.childName=ch?ch.name:""; rec.childColor=ch?ch.color:"#999999";
+      rec.id="r"+Date.now()+"_"+Math.floor(Math.random()*1e6);
+      rec.savedAt=new Date().toISOString();
+      state.records.unshift(rec);
+    });
+    lsSet(LS.records,state.records); renderHistory();
+    showMsg("msg1",t("batchDone").replace("{n}",String(parts.length)),"ok");
+  });
+
+  $("backBtn1").addEventListener("click",function(){ showStep(1); });
+  $("confirmBtn").addEventListener("click",function(){
+    state.current=readFields();
+    saveRecord(state.current);
+    renderSummary();
+    showStep(3);
+    showMsg("msg3",t("savedMsg"),"ok");
+  });
+  $("backBtn2").addEventListener("click",function(){
+    renderFields(state.current); showStep(2);
+  });
+  $("newBtn").addEventListener("click",function(){
+    state.current=null; state.currentId=null;
+    $("noticeText").value=""; $("imgPreview").style.display="none"; $("ocrMsg").textContent="";
+    showStep(1);
+  });
+  $("icsBtn").addEventListener("click",function(){
+    var rec=state.current; if(!rec) return;
+    if(!rec.date){ showMsg("msg3",t("icsNoDate"),"warn"); return; }
+    var stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+Z$/,"Z");
+    download("school-notice-"+rec.date+".ics",buildICS(rec,stamp),"text/calendar;charset=utf-8");
+  });
+  $("printBtn").addEventListener("click",function(){ renderSummary(); window.print(); });
+  $("readBtn").addEventListener("click",function(){
+    if(!("speechSynthesis" in window)){ showMsg("msg3",t("readUnsupported"),"warn"); return; }
+    if(state.speaking){
+      speechSynthesis.cancel(); state.speaking=false;
+      $("readBtn").textContent=t("readBtn"); return;
+    }
+    var rec=state.current; if(!rec) return;
+    var text=summaryRows(rec).map(function(r){return r[0]+"："+r[1];}).join("。")
+      +"。"+t("checklist")+"："+buildChecklist(rec,I18N[state.lang]).join("；");
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang="zh-HK"; u.rate=0.92;
+    var voices=speechSynthesis.getVoices();
+    for(var i=0;i<voices.length;i++){
+      if(/zh[-_]HK|yue|Cantonese/i.test(voices[i].lang+" "+voices[i].name)){ u.voice=voices[i]; break; }
+    }
+    u.onend=u.onerror=function(){ state.speaking=false; $("readBtn").textContent=t("readBtn"); };
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+    state.speaking=true; $("readBtn").textContent=t("stopRead");
+  });
+
+  $("ocrLibBtn").addEventListener("click",runOcrLib);
+  $("pdfTextBtn").addEventListener("click",runPdfText);
+  $("aiOpenAdv").addEventListener("click",function(){
+    state.mode="advanced"; lsSet(LS.mode,state.mode); applyMode();
+    $("aiH").scrollIntoView({behavior:"smooth"});
+  });
+  $("aiExtractBtn").addEventListener("click",function(){runAI("extract");});
+  $("aiFixBtn").addEventListener("click",function(){runAI("fix");});
+  $("aiSummaryBtn").addEventListener("click",function(){runAI("summary");});
+  $("aiTranslateBtn").addEventListener("click",function(){runAI("translate");});
+  $("aiApplyTextBtn").addEventListener("click",function(){
+    var v=$("aiResult").value.trim(); if(!v) return;
+    $("noticeText").value=v; showStep(1); showMsg("msg1",t("aiApplied"),"ok");
+  });
+  $("importInput").addEventListener("change",function(){
+    var file=this.files&&this.files[0]; if(!file) return;
+    file.text().then(function(txt){
+      var data=JSON.parse(txt);
+      var recs=Array.isArray(data)?data:data.records;
+      if(!Array.isArray(recs)) throw new Error("format");
+      state.records=recs.concat(state.records);
+      if(Array.isArray(data.children)&&data.children.length&&!state.children.length){
+        state.children=data.children; lsSet(LS.children,state.children);
+      }
+      lsSet(LS.records,state.records); renderChildren(); renderHistory();
+      showMsg("msg1",t("importDone"),"ok");
+    }).catch(function(){ showMsg("msg1",t("importFail"),"warn"); });
+    this.value="";
+  });
+  if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  }
+  $("searchBox").addEventListener("input",renderHistory);
+  $("csvBtn").addEventListener("click",function(){
+    download("school-notices.csv",buildCSV(state.records),"text/csv;charset=utf-8");
+  });
+  $("jsonBtn").addEventListener("click",function(){
+    download("school-notices-backup.json",JSON.stringify(stripSecrets({app:"school-notice-helper",version:"1.0.0",children:state.children,records:state.records}),null,2),"application/json;charset=utf-8");
+  });
+  $("clearBtn").addEventListener("click",function(){
+    if(!window.confirm(t("clearConfirm"))) return;
+    Object.keys(LS).forEach(function(k){ try{localStorage.removeItem(LS[k]);}catch(e){} });
+    try{localStorage.removeItem(AI_LS);sessionStorage.removeItem(AI_SS);}catch(e){} aiSlots=emptySlots();
+    state.children=[]; state.records=[]; state.activeChild=""; state.current=null; state.currentId=null;
+    applyLang(); showStep(1);
+    showMsg("msg1",t("cleared"),"ok");
+  });
+}
+document.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>
