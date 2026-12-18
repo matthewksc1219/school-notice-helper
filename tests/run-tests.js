@@ -24,8 +24,8 @@ const m = html.match(/\/\*PURE-START\*\/([\s\S]*?)\/\*PURE-END\*\//);
 check("index.html 含有 PURE 段落標記", !!m);
 const sandbox = {};
 vm.createContext(sandbox);
-vm.runInContext(m[1] + "\n;this.__api={I18N,parseNotice,buildICS,buildCSV,splitBatch,buildChecklist,findDates,AI_MAX_KEYS,AI_PROVIDERS,guessProvider,maskKey,stripSecrets,parseAIExtract};", sandbox);
-const { I18N, parseNotice, buildICS, buildCSV, splitBatch, buildChecklist, AI_MAX_KEYS, AI_PROVIDERS, guessProvider, maskKey, stripSecrets, parseAIExtract } = sandbox.__api;
+vm.runInContext(m[1] + "\n;this.__api={I18N,parseNotice,buildICS,buildCSV,splitBatch,buildChecklist,findDates,AI_MAX_KEYS,AI_PROVIDERS,isLocalProvider,guessProvider,maskKey,stripSecrets,parseAIExtract};", sandbox);
+const { I18N, parseNotice, buildICS, buildCSV, splitBatch, buildChecklist, AI_MAX_KEYS, AI_PROVIDERS, isLocalProvider, guessProvider, maskKey, stripSecrets, parseAIExtract } = sandbox.__api;
 const TODAY = "2026-12-01";
 
 console.log("\n[1] 解析器：10 個樣本通告");
@@ -157,7 +157,11 @@ eq("HTML 引用的 i18n key 全部存在", missing.length, 0);
 
 console.log("\n[5] 可選 AI Key（最多 5 個）");
 eq("Key 槽位上限 5", AI_MAX_KEYS, 5);
-check("推薦供應商 3 個 + 自訂", AI_PROVIDERS.length === 4);
+check("推薦供應商 10 個 + 自訂（本地7+雲端3）", AI_PROVIDERS.length === 11);
+check("本地 Agent 齊全", ["ollama","lmstudio","jan","gpt4all","llamacpp","localai","koboldcpp"].every(id=>isLocalProvider(id)));
+check("本地排最前（私隱優先）", AI_PROVIDERS[0].local === true && AI_PROVIDERS[6].local === true);
+check("本地全部 localhost 唔上傳", AI_PROVIDERS.filter(p=>p.local).every(p=>/^http:\/\/localhost:/.test(p.base)));
+check("雲端免費排付費前", AI_PROVIDERS.findIndex(p=>p.id==="openrouter") < AI_PROVIDERS.findIndex(p=>p.id==="deepseek"));
 check("香港不推薦 Gemini", !AI_PROVIDERS.some(p => /gemini|google/i.test(p.name + p.base)));
 eq("sk-or- 估計 OpenRouter", guessProvider("sk-or-v1-abcdefghij"), "openrouter");
 eq("sk- 長 Key 估計 DeepSeek", guessProvider("sk-1234567890abcdefghij1234"), "deepseek");
