@@ -1,4 +1,6 @@
-# 通告小管家 School Notice Helper（学校通告家长助手） v1.0.0
+# 通告小管家 School Notice Helper（学校通告家长助手） v1.0.1
+
+无广告版、免费、任何人都可以使用。
 ## 简体中文
 
 ### 怎么用

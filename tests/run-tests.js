@@ -161,10 +161,8 @@ check("推薦供應商 10 個 + 自訂（本地7+雲端3）", AI_PROVIDERS.lengt
 check("本地 Agent 齊全", ["ollama","lmstudio","jan","gpt4all","llamacpp","localai","koboldcpp"].every(id=>isLocalProvider(id)));
 check("本地排最前（私隱優先）", AI_PROVIDERS[0].local === true && AI_PROVIDERS[6].local === true);
 check("本地全部 localhost 唔上傳", AI_PROVIDERS.filter(p=>p.local).every(p=>/^http:\/\/localhost:/.test(p.base)));
-check("廣告示範位存在", html.includes('id="adSlot"') && html.includes("adLabel"));
-check("廣告可關閉+付費去廣告開關", html.includes("adCloseBtn") && html.includes("noAdsToggle"));
-check("長者SEN專注隱藏廣告", html.includes("body.fs-l .ad-slot") && html.includes("body.contrast .ad-slot") && html.includes("body.reduce-motion .ad-slot"));
-check("無假AdSense編號", !/ca-pub-\d/.test(html) && !html.includes("adsbygoogle"));
+check("冇廣告版：無廣告位/示範位/去廣告開關", !html.includes('id="adSlot"') && !/(?<![A-Za-z])adLabel/.test(html) && !html.includes("adCloseBtn") && !html.includes("noAdsToggle") && !html.includes("廣告示範"));
+check("無 AdSense/廣告 SDK", !/ca-pub-\d/.test(html) && !html.includes("adsbygoogle") && !/adsense/i.test(html));
 check("雲端免費排付費前", AI_PROVIDERS.findIndex(p=>p.id==="openrouter") < AI_PROVIDERS.findIndex(p=>p.id==="deepseek"));
 check("香港不推薦 Gemini", !AI_PROVIDERS.some(p => /gemini|google/i.test(p.name + p.base)));
 eq("sk-or- 估計 OpenRouter", guessProvider("sk-or-v1-abcdefghij"), "openrouter");

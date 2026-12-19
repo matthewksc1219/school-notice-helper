@@ -1,4 +1,6 @@
-# School Notice Helper v1.0.0
+# School Notice Helper v1.0.1
+
+Ad-free and free for everyone to use.
 ## English
 
 ### How to use

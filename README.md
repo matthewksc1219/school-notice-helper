@@ -1,4 +1,6 @@
-# 通告小管家 School Notice Helper（學校通告家長助手） v1.0.0
+# 通告小管家 School Notice Helper（學校通告家長助手） v1.0.1
+
+冇廣告版、免費、任何人都可以用。
 
 > 貼上學校通告，即刻整理好日期、要帶物品、費用同回條期限。全部喺你部裝置處理，唔上傳、唔使登入；基本功能離線可用（首次開頁、首次 OCR/PDF 引擎下載需要網絡）。
 
@@ -74,4 +76,4 @@ Verifies the parser (10 sample notices), ICS, CSV, trilingual dictionary complet
 
 ---
 
-*School Notice Helper v1.0.0 · On-device · Optional AI with your own key · Always trust the original school notice.*
+*School Notice Helper v1.0.1 · On-device · Optional AI with your own key · Always trust the original school notice.*
