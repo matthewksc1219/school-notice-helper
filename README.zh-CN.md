@@ -1,4 +1,4 @@
-# 学校通告家长助手 School Notice Helper v1.0.0
+# 通告小管家 School Notice Helper（学校通告家长助手） v1.0.0
 ## 简体中文
 
 ### 怎么用

@@ -1,6 +1,6 @@
 {
-  "name": "學校通告家長助手 School Notice Helper",
-  "short_name": "通告助手",
+  "name": "通告小管家 School Notice Helper",
+  "short_name": "通告小管家",
   "description": "貼上學校通告，本機整理日期、物品、費用與回條期限。On-device school notice helper for parents.",
   "lang": "zh-Hant",
   "start_url": "./index.html",
