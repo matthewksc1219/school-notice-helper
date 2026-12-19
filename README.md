@@ -77,3 +77,7 @@ Verifies the parser (10 sample notices), ICS, CSV, trilingual dictionary complet
 ---
 
 *School Notice Helper v1.0.1 · On-device · Optional AI with your own key · Always trust the original school notice.*
+
+## 授權
+
+MIT License 開源，冇廣告版、免費、任何人都可以用。見 [LICENSE](LICENSE)。

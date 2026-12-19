@@ -26,3 +26,7 @@ node tests/run-tests.js
 Verifies the parser (10 sample notices), ICS, CSV, trilingual dictionary completeness, and true offline behaviour (no external requests).
 
 *Note: on-device photo/PDF OCR and the optional AI key (up to 5) are documented in README.md and docs/私隱說明.md; the trilingual in-app guidance is complete.*
+
+## License
+
+MIT License — open source, free for anyone to use. See [LICENSE](LICENSE).
