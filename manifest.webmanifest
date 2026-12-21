@@ -1,7 +1,7 @@
 {
-  "name": "通告小管家 School Notice Helper",
-  "short_name": "通告小管家",
-  "description": "貼上學校通告，本機整理日期、物品、費用與回條期限。On-device school notice helper for parents.",
+  "name": "通告日程一站通 Notice Calendar Hub",
+  "short_name": "通告日程",
+  "description": "影相或貼上學校通告，本機抽日期、回條、收費與要帶物品，入家長日曆。On-device notice-to-calendar hub for parents.",
   "lang": "zh-Hant",
   "start_url": "./index.html",
   "scope": "./",
@@ -9,6 +9,11 @@
   "background_color": "#fdf6ec",
   "theme_color": "#0e6e5c",
   "icons": [
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ]
 }

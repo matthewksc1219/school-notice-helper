@@ -1,10 +1,10 @@
 {
-  "version": "1.0.1",
-  "released": "2026-12-19",
+  "version": "2.0.0",
+  "released": "2026-12-21",
   "url": "https://github.com/matthewksc1219/school-notice-helper",
   "notes": {
-    "zh-Hant": "冇廣告版：移除廣告示範位同去廣告開關，全部功能開放任何人使用。",
-    "zh-Hans": "无广告版：移除广告示范位和去广告开关，全部功能开放任何人使用。",
-    "en": "Ad-free release: ad placeholder and paid no-ads toggle removed; all features open to everyone."
+    "zh-Hant": "家長日曆上線：月曆總覽、未來7日與逾期未辦、回條/繳費/物品狀態、全部入日曆 ICS、一張通告多個日期、影相一撳辨識並整理。",
+    "zh-Hans": "家长日历上线：月历总览、未来7日与逾期未办、回条/缴费/物品状态、全部入日历 ICS、一张通告多个日期、拍照一按辨识并整理。",
+    "en": "Parent calendar: month view, next-7-days and overdue overview, reply/fee/items status, export-all ICS, multiple dates per notice, one-tap photo scan and organise."
   }
 }

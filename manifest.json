@@ -1,6 +1,6 @@
 {
   "app": "school-notice-helper",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "files": [
     {
       "path": ".github/workflows/ci.yml",
@@ -14,98 +14,133 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 1532,
-      "sha256": "ff188ee9817f4a8baf5be0f51e45189b62b0a39289809c5e2106f2c178f177a9"
+      "bytes": 3163,
+      "sha256": "2c2476a1777a6789534cbf2c57b42ce2423311b6a5c4e62a30d61aee7f63e12a"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1062,
+      "sha256": "f650ae2b853a715d576484d2f3be21d402eda2c73cfeac779a19001d90083f42"
     },
     {
       "path": "LICENSE.md",
-      "bytes": 379,
-      "sha256": "e19663558ae3b7d26961c6332c181b1f7c93abb0a49e1f7f2f426f8ccef526cf"
+      "bytes": 290,
+      "sha256": "f26b6f2cf7084e3fb213371d0dc48fa640a89df48671b186d7cf327c9c000aaa"
     },
     {
       "path": "README.en.md",
-      "bytes": 1946,
-      "sha256": "60cc43b96b2b847a16c33fb6f83765ec38aa2a9c7f8f97a0922e8b1613e0bd84"
+      "bytes": 2715,
+      "sha256": "1ddd6b1dfbbf4cf1df68026a29fdf03d3cf913c0486b419b98ccfc58113c692d"
     },
     {
       "path": "README.md",
-      "bytes": 5364,
-      "sha256": "ab19c30f22717361075016b96584790a861dcf3fa2790697b945a04fc9a5b2ab"
+      "bytes": 6628,
+      "sha256": "b3b38c90d983ad843776319cac5a1a02f3c2e220aeaf28ee0c6ca4b3f8e77c1b"
     },
     {
       "path": "README.zh-CN.md",
-      "bytes": 1599,
-      "sha256": "07f84b0aa96388664ea0bac8c86bf11588c3328fe4ccd72c938702b5ab788cbe"
+      "bytes": 2355,
+      "sha256": "42e031b4e7904581781b55c7503b97218d5b389a68013dd4a27034e0351ce6b9"
+    },
+    {
+      "path": "assets/brand/BRAND.md",
+      "bytes": 788,
+      "sha256": "63ba9d6a7fe69c6e2f58b9828b91f9c154d90ab1618a60052ee0813e806ee063"
+    },
+    {
+      "path": "assets/brand/icon-192.png",
+      "bytes": 4549,
+      "sha256": "b829542b5a8bd41c27f5704eecc0d82112923fbda40540501e16646818dbae20"
+    },
+    {
+      "path": "assets/brand/icon-512.png",
+      "bytes": 11388,
+      "sha256": "4fe35623a9957d0b6862b723bc124a635e8658f934a54e0e8d1a722df7edcdb5"
+    },
+    {
+      "path": "assets/brand/icon-64.png",
+      "bytes": 1628,
+      "sha256": "6d697f8f691673a5ebd175e27e49e0b7ede0dca760c2dae339476e1e64dfa808"
+    },
+    {
+      "path": "assets/brand/icon.svg",
+      "bytes": 948,
+      "sha256": "3689ff68ebe22e8f30a20f4151648441b45f2ff2f74ef594f3ae98b01887daf4"
     },
     {
       "path": "docs/上載平台建議.md",
-      "bytes": 1696,
-      "sha256": "2b322fb4c8cfd3d299cba1f42e549fc841a44ff343086f5266b38088e5bc9ff2"
+      "bytes": 1990,
+      "sha256": "5c43c87d5eed41c9946e8bd81e9d1b73529dd14077358bcd968320d446dcbdca"
     },
     {
       "path": "docs/產品比較.md",
-      "bytes": 7266,
-      "sha256": "fc49712fbc798cccdea759b528d1584cf6d024504a396a6ccbfd2713668b21df"
+      "bytes": 10056,
+      "sha256": "588d360811045e755b78e95a44664158ec69b1258ea5218892ccd16820eec4d3"
     },
     {
       "path": "docs/私隱說明.md",
-      "bytes": 3407,
-      "sha256": "961262a4b1a898efd9fe4cc019b31f8870f636d3a8d6c52553aee4be1d42f0d5"
+      "bytes": 3885,
+      "sha256": "0eb7c5878b7989d926f0275a7dd828b81fe3bc1d9bb8d7bafecc09a6c1a343f4"
     },
     {
       "path": "icon.svg",
-      "bytes": 568,
-      "sha256": "14034051814d9f67b705a527459a4bfc25052d48b956068619407efdbe1cf923"
+      "bytes": 948,
+      "sha256": "3689ff68ebe22e8f30a20f4151648441b45f2ff2f74ef594f3ae98b01887daf4"
     },
     {
       "path": "index.html",
-      "bytes": 113572,
-      "sha256": "69d0b2c85fbd449026f9b626c4fb91809a05b0a0bdf1782c9209ba7f4b05a766"
+      "bytes": 140975,
+      "sha256": "f9cf25feb20515e1365be844fe05b45409f97ebb6bcf970dced3f01d34e059a5"
     },
     {
       "path": "manifest.json",
-      "bytes": 3224,
-      "sha256": "bb0b1b71b30c56ea46e8290838ba35de0a5224316ea87ebb241ce06b1e971882"
+      "bytes": 4304,
+      "sha256": "c192372a447e7cadf86f9b35cf4be1acb95dd5d2e958d7585f91a31098f8d760"
     },
     {
       "path": "manifest.webmanifest",
-      "bytes": 493,
-      "sha256": "52809b7aae3765dcef4f233332e712a32ce630f4d75bcf1ec4f0aa44fcd7bb52"
+      "bytes": 543,
+      "sha256": "0c986b99b43862459228633d33225309ed32258581b8f71b796d5ccc7e9e967c"
     },
     {
       "path": "scripts/automate.py",
-      "bytes": 2842,
-      "sha256": "bb8874ef9060a2e9572549053fd3e9c29ceb97d8eec32f0f45097792bd7111bc"
+      "bytes": 2860,
+      "sha256": "1e8d4b2ded930b62b799ae7cc84980a53d61e3e139a144f2d758576296215eb8"
     },
     {
       "path": "sw.js",
-      "bytes": 1008,
-      "sha256": "a9b817255ecd2c37255c30f02ff70b7499621663d0c03445d1798ded06e64eeb"
+      "bytes": 1004,
+      "sha256": "5891341b81a9a48fce01fd5198b3f5426d1ddd941ab87cf8bf4be57896f56a1b"
     },
     {
       "path": "tests/run-tests.js",
-      "bytes": 13981,
-      "sha256": "348727a2f97675a7be996d0c4ee537eec7f9a8e030a23be8bd7a760f648c9e12"
+      "bytes": 17947,
+      "sha256": "85afe3745111b23b6b4ddf17c6e1a170de0adbc13589f119687840d5873974dd"
     },
     {
       "path": "tests/screenshots.py",
-      "bytes": 3412,
-      "sha256": "58fcd4e1fa7c0257bca648e1e21e2dc5d0d28a2ef528733d44fa355785afe1be"
+      "bytes": 4153,
+      "sha256": "5cef2f027752014b15f118f83f21653b3ef5aeb4c911a73c863ca78f291fa9c6"
+    },
+    {
+      "path": "version.json",
+      "bytes": 695,
+      "sha256": "2f74389ce5e83137f3b08e14ec6a472edff406fdb1d631742131112aec301c3f"
     },
     {
       "path": "測試報告.md",
-      "bytes": 2520,
-      "sha256": "c4c0dcd16619eea659473fdff1c73c744a079a1a9cc20d528763b090135e9a42"
+      "bytes": 2640,
+      "sha256": "3da0e2b541269a8c7ff2e3d66e8f6d2ed40031d8bf97770e2060b0d451dc6e66"
     },
     {
       "path": "產品比較.md",
-      "bytes": 7266,
-      "sha256": "fc49712fbc798cccdea759b528d1584cf6d024504a396a6ccbfd2713668b21df"
+      "bytes": 10056,
+      "sha256": "588d360811045e755b78e95a44664158ec69b1258ea5218892ccd16820eec4d3"
     },
     {
       "path": "自動化報告.md",
-      "bytes": 396,
-      "sha256": "8681680f8ba46b19a89010b3182f9e86840b9a2efda35e5a0ea63766be7e826c"
+      "bytes": 414,
+      "sha256": "8f87a8fcccf2ea31dd532caef2cd65e618b8257c366837ab45e70907fab8bd99"
     }
   ]
 }

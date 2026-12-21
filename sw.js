@@ -1,5 +1,5 @@
-/* 學校通告家長助手 service worker：只快取本程式檔案，唔快取通告內容或 AI 回應 */
-const CACHE = "school-notice-helper-v1";
+/* 通告日程一站通 service worker：只快取本程式檔案，唔快取通告內容或 AI 回應 */
+const CACHE = "notice-calendar-hub-v2";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

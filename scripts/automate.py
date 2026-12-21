@@ -46,10 +46,10 @@ def main():
                              "sha256": hashlib.sha256(data).hexdigest()})
     zip_hash = hashlib.sha256(OUT_ZIP.read_bytes()).hexdigest()
     (ROOT / "manifest.json").write_text(json.dumps(
-        {"app": "school-notice-helper", "version": "1.0.0", "files": manifest},
+        {"app": "school-notice-helper", "version": "2.0.0", "files": manifest},
         ensure_ascii=False, indent=2), encoding="utf-8")
     report.append(f"- 打包：{OUT_ZIP.name}（{len(manifest)} 檔，截圖 PNG 唔入包）SHA-256 `{zip_hash}`")
-    report.append("- 下一步：主 agent 開私人倉庫 school-notice-helper 並推送（截圖同 workflow 檔按權限處理）")
+    report.append("- 上載：只上 GitHub 倉庫 school-notice-helper（UTF-8 檔 snapshot；PNG 圖示/截圖保留本地），唔部署 Cloudflare")
     (ROOT / "自動化報告.md").write_text("\n".join(report) + "\n", encoding="utf-8")
     print("\n".join(report))
 

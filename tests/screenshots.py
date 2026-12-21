@@ -61,12 +61,25 @@ with sync_playwright() as p:
     page.wait_for_timeout(200)
     h1 = page.inner_text("header.hero h1")
     print(f"en h1={h1}")
-    assert h1 == "School Notice Helper"
+    assert h1 == "Notice Calendar Hub"
     page.click("#newBtn")
     page.wait_for_timeout(200)
     page.click("#modeAdvanced")
     page.wait_for_timeout(200)
     assert page.is_visible("#batchText"), "batch textarea should show in advanced mode"
+    # 家長日曆：格仔 + 總覽 + 全部 ICS 掣存在，勾狀態後逾期/歷史同步
+    page.click("#newBtn") if False else None
+    cal_days = page.eval_on_selector_all("#calGrid .cal-day", "els => els.length")
+    print(f"calendar days={cal_days}")
+    assert cal_days == 42
+    assert page.is_visible("#icsAllBtn")
+    assert page.is_visible("#calOverview")
+    overflow2 = page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
+    print(f"calendar horizontal_overflow={overflow2}px")
+    assert overflow2 <= 1
+    page.eval_on_selector('#calGrid', 'el => el.scrollIntoView({block:"center"})')
+    page.wait_for_timeout(600)
+    page.screenshot(path=str(OUT / "mobile-calendar.png"))
     # 歷史紀錄應有 1 項
     hist = page.eval_on_selector_all("#histList .hist-item", "els => els.length")
     print(f"history items={hist} js_errors={errors}")

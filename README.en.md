@@ -1,4 +1,6 @@
-# School Notice Helper v1.0.1
+# Notice Calendar Hub v2.0.0
+
+Formerly School Notice Helper （通告小管家）. Repository name stays `school-notice-helper`.
 
 Ad-free and free for everyone to use.
 ## English
@@ -7,13 +9,16 @@ Ad-free and free for everyone to use.
 1. Open `index.html` in any browser (phone, tablet or computer — no internet, no installation).
 2. Pick a child (add several, each colour-tagged), paste the school notice text, and tap "Organise this notice".
 3. Check the automatically organised details (activity, date/time, items, fee, reply deadline, contact, location, notes). Every field is editable; fields marked "Please check" should be compared with the original.
-4. Confirm to get a reminder checklist: tick items off, add to calendar (ICS), print a large-print version, or listen in Cantonese.
+4. Confirm to get a reminder checklist: tick reply returned / fee paid / items packed, add to calendar (ICS), copy a summary for family, print large-print, or listen in Cantonese.
+5. Parent calendar panel: month view of activity days, reply deadlines and other key dates; next-7-days + overdue overview; this month's fees; export everything as one ICS file.
 
 ### Photos / PDFs
-For true offline use and privacy, photos are never uploaded for recognition. Use your phone camera's text recognition / copy-text feature, then paste the text in and check it. If your browser supports the built-in TextDetector, you can try it with one tap. For PDFs, open the file and copy the text. Recognition is never 100% accurate — manual checking is the main flow.
+Photos are never uploaded: upload a photo and tap "Scan photo & organise" for on-device OCR (engine downloads on first use, with confirmation) that flows straight into the checking step. Step-by-step OCR, built-in TextDetector, PDF text extraction and paste-text all remain available. Recognition is never 100% accurate — checking is the main flow.
 
 ### Features
-- Simple mode: large text, large buttons, three steps. Advanced mode: batch parsing, templates (trip / exam / event / fee), CSV / JSON export, history search
+- Parent calendar: month view (ACT/DUE/KEY markers + child colours), next 7 days + overdue, monthly fees, synced status ticks, export-all ICS
+- Multiple dates per notice auto-extracted with context (deletable when checking); gentle duplicate warning; copyable family summary
+- Simple mode: large text, large buttons, three steps + calendar. Advanced mode: batch parsing, templates, CSV / JSON export, history search
 - Multiple child profiles (colour-tagged, stored on-device)
 - Traditional Chinese / Simplified Chinese / English, instant switching, remembered choice
 - Accessibility: three font sizes, high contrast, reduced motion, keyboard support, aria labels, visible focus
@@ -23,7 +28,7 @@ For true offline use and privacy, photos are never uploaded for recognition. Use
 ```
 node tests/run-tests.js
 ```
-Verifies the parser (10 sample notices), ICS, CSV, trilingual dictionary completeness, and true offline behaviour (no external requests).
+Verifies the parser (10 sample notices), multi-date extraction, calendar events, overdue/next-7-days, fee totals, export-all ICS, status compatibility, duplicate detection, CSV and trilingual dictionary completeness.
 
 *Note: on-device photo/PDF OCR and the optional AI key (up to 5) are documented in README.md and docs/私隱說明.md; the trilingual in-app guidance is complete.*
 
