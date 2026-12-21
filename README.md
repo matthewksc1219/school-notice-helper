@@ -1,4 +1,4 @@
-# 通告日程一站通 Notice Calendar Hub v2.0.0
+# 通告日程一站通 Notice Calendar Hub v2.0.1
 
 前稱「通告小管家 School Notice Helper」。GitHub 倉庫名保留 `school-notice-helper`。
 
@@ -16,7 +16,7 @@
 5. 家長日曆面板：月曆一眼睇活動日、回條截止同其他重要日期；未來 7 日＋逾期未辦總覽、本月費用合計；「全部入日曆」一次匯出所有事項 ICS。
 
 ### 相片／PDF
-相片唔會上傳：上載相片後撳「📷 影相辨識並整理」，本機 OCR（首次需確認下載引擎）辨識後自動解析去核對頁；亦可分步辨識、試瀏覽器內置 TextDetector、抽 PDF 文字，或用手機相機文字辨識貼上。辨識未必百分百準確，核對係主流程。
+相片唔會上傳：第一步撳大掣「📷 影相」直接開相機影通告（或「🖼 揀相／PDF」），影完自動本機 OCR（首次需確認下載引擎，有進度顯示）並整理去核對頁，唔使再撳第二掣；相片會先縮圖前處理，HEIC 解唔到會明確提示改用 Live Text 或轉 JPEG。亦可分步辨識、試瀏覽器內置 TextDetector、抽 PDF 文字，或貼文字。辨識未必百分百準確，核對係主流程。
 
 ### 功能
 - 家長日曆：月曆（活／截／要標記＋子女顏色）、未來 7 日＋逾期未辦、本月費用、狀態勾選同步、全部事項 ICS 匯出
@@ -81,7 +81,7 @@ Verifies the parser (10 sample notices), ICS, CSV, trilingual dictionary complet
 
 ---
 
-*Notice Calendar Hub v2.0.0 (formerly School Notice Helper) · On-device · Optional AI with your own key · Always trust the original school notice.*
+*Notice Calendar Hub v2.0.1 (formerly School Notice Helper) · On-device · Optional AI with your own key · Always trust the original school notice.*
 
 ## 授權
 

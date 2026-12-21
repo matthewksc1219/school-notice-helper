@@ -1,4 +1,4 @@
-# Notice Calendar Hub v2.0.0
+# Notice Calendar Hub v2.0.1
 
 Formerly School Notice Helper （通告小管家）. Repository name stays `school-notice-helper`.
 
@@ -13,7 +13,7 @@ Ad-free and free for everyone to use.
 5. Parent calendar panel: month view of activity days, reply deadlines and other key dates; next-7-days + overdue overview; this month's fees; export everything as one ICS file.
 
 ### Photos / PDFs
-Photos are never uploaded: upload a photo and tap "Scan photo & organise" for on-device OCR (engine downloads on first use, with confirmation) that flows straight into the checking step. Step-by-step OCR, built-in TextDetector, PDF text extraction and paste-text all remain available. Recognition is never 100% accurate — checking is the main flow.
+Photos are never uploaded: tap the big "Take photo" button in Step 1 to open the camera directly (or "Pick photo / PDF"); after capture, on-device OCR runs automatically (engine downloads on first use, with confirmation and progress) and flows straight into the checking step — no second tap. Photos are downscaled first; undecodable HEIC gets a clear Live Text / convert-to-JPEG prompt. Step-by-step OCR, built-in TextDetector, PDF text extraction and paste-text all remain available. Recognition is never 100% accurate — checking is the main flow.
 
 ### Features
 - Parent calendar: month view (ACT/DUE/KEY markers + child colours), next 7 days + overdue, monthly fees, synced status ticks, export-all ICS

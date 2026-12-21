@@ -1,10 +1,10 @@
 {
-  "version": "2.0.0",
+  "version": "2.0.1",
   "released": "2026-12-21",
   "url": "https://github.com/matthewksc1219/school-notice-helper",
   "notes": {
-    "zh-Hant": "家長日曆上線：月曆總覽、未來7日與逾期未辦、回條/繳費/物品狀態、全部入日曆 ICS、一張通告多個日期、影相一撳辨識並整理。",
-    "zh-Hans": "家长日历上线：月历总览、未来7日与逾期未办、回条/缴费/物品状态、全部入日历 ICS、一张通告多个日期、拍照一按辨识并整理。",
-    "en": "Parent calendar: month view, next-7-days and overdue overview, reply/fee/items status, export-all ICS, multiple dates per notice, one-tap photo scan and organise."
+    "zh-Hant": "影相修復：第一步大掣「影相」直接開相機、「揀相／PDF」，影完自動辨識整理，相片縮圖前處理、進度顯示、錯誤分原因大字提示。",
+    "zh-Hans": "拍照修复：第一步大按钮「拍照」直接开相机、「选照片／PDF」，拍完自动辨识整理，照片缩图前处理、进度显示、错误分原因大字提示。",
+    "en": "Photo fix: big Take photo button opens the camera directly, Pick photo / PDF beside it; auto OCR and organise after capture, with image downscaling, progress, and clear error messages."
   }
 }

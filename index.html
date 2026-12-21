@@ -78,6 +78,18 @@ body.contrast .hint{background:#fff;border:2px solid #000}
 body.contrast .hint b{color:#000}
 .upload-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
 #imgPreview{max-width:100%;max-height:320px;border-radius:14px;border:1px solid var(--line);margin-top:14px;display:none}
+.capture-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:6px 0 4px}
+@media (max-width:480px){.capture-row{grid-template-columns:1fr}}
+.capture-big{min-height:76px;font-size:1.18em;border-radius:18px;width:100%}
+.capture-big:disabled{opacity:.55;cursor:wait}
+.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.ocr-msg{font-size:1.08em;font-weight:700;line-height:1.6;margin:14px 0 0;display:none}
+.ocr-msg.show{display:block}
+.ocr-progress{display:none;height:16px;background:var(--accent-soft);border:1.5px solid var(--accent);border-radius:999px;overflow:hidden;margin-top:12px}
+.ocr-progress.show{display:block}
+.ocr-progress-bar{height:100%;width:0;background:var(--brand);transition:width .25s ease}
+body.contrast .ocr-progress{background:#fff;border-color:#000}
+body.contrast .ocr-progress-bar{background:#000}
 .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}
 @media (max-width:640px){.field-grid{grid-template-columns:1fr}header.hero{padding:26px 22px}}
 .field .flabel{margin-top:14px}
@@ -232,19 +244,25 @@ label{max-width:100%}
   </section>
 
   <nav class="steps" aria-label="steps">
-    <div class="step active" id="stepInd1"><span class="num">1</span><span data-i18n="step1">貼通告</span></div>
+    <div class="step active" id="stepInd1"><span class="num">1</span><span data-i18n="step1">影相／貼通告</span></div>
     <div class="step" id="stepInd2"><span class="num">2</span><span data-i18n="step2">核對資料</span></div>
     <div class="step" id="stepInd3"><span class="num">3</span><span data-i18n="step3">提醒清單</span></div>
   </nav>
 
   <section class="panel" id="panel1" aria-labelledby="p1h">
-    <h2 id="p1h" data-i18n="step1Title">第一步：貼上通告文字</h2>
-    <p class="sub" data-i18n="step1Sub">將學校通告嘅文字貼喺下面，或者上載相片／PDF 跟住提示做。</p>
+    <h2 id="p1h" data-i18n="step1Title">第一步：影相或貼上通告</h2>
+    <p class="sub" data-i18n="step1Sub">撳「影相」影低通告，就會自動辨識並整理；相片只喺你部裝置處理，唔會上傳。亦可以揀相／PDF，或者貼文字。</p>
+    <div class="capture-row">
+      <button type="button" class="btn btn-accent capture-big" id="cameraBtn" data-i18n="cameraBtn">📷 影相</button>
+      <button type="button" class="btn btn-ghost capture-big" id="pickBtn" data-i18n="pickBtn">🖼 揀相／PDF</button>
+    </div>
+    <input type="file" id="cameraInput" class="visually-hidden" accept="image/*" capture="environment" aria-label="camera">
+    <input type="file" id="fileInput" class="visually-hidden" accept="image/*,.pdf,application/pdf" aria-label="photo or PDF">
+    <div class="ocr-progress" id="ocrProgress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="ocr-progress-bar" id="ocrProgressBar"></div></div>
+    <p id="ocrMsg" class="ocr-msg" aria-live="polite"></p>
     <label class="flabel" for="noticeText" data-i18n="pasteLabel">通告文字</label>
     <textarea id="noticeText" data-i18n-ph="pastePh" placeholder="喺度貼上通告全文……"></textarea>
     <div class="upload-row">
-      <label class="btn btn-ghost btn-small" for="fileInput" data-i18n="uploadLabel">上載相片或 PDF</label>
-      <input type="file" id="fileInput" accept="image/*,.pdf,application/pdf" hidden>
       <button type="button" class="btn btn-ghost btn-small" id="sampleBtn" data-i18n="sampleBtn">試吓範例通告</button>
     </div>
     <img id="imgPreview" alt="">
@@ -257,7 +275,6 @@ label{max-width:100%}
  <button type="button" class="btn btn-ghost btn-small" id="ocrLibBtn" data-i18n="ocrLibBtn">本機 OCR 辨識相片（首次需下載引擎）</button>
         <button type="button" class="btn btn-ghost btn-small" id="pdfTextBtn" data-i18n="pdfTextBtn">抽取 PDF 文字（本機）</button>
       </div>
-      <p id="ocrMsg" aria-live="polite" style="margin:8px 0 0"></p>
     </div>
 
     <div class="adv-only" style="margin-top:26px">
@@ -393,7 +410,7 @@ label{max-width:100%}
   </section>
 
 
-  <footer data-i18n="footerNote">通告日程一站通 v2.0.0 · 本機處理 · 真離線可用 · 結果請以學校通告原文為準</footer>
+  <footer data-i18n="footerNote">通告日程一站通 v2.0.1 · 本機處理 · 真離線可用 · 結果請以學校通告原文為準</footer>
 </div>
 <div id="printArea" aria-hidden="true"></div>
 <script>
@@ -410,9 +427,9 @@ contrast:"高對比", reduceMotion:"減少動畫",
 childLabel:"邊位小朋友？", childSub:"揀咗小朋友，之後嘅通告會用佢嘅顏色記低，唔會撈亂。",
 childNamePh:"小朋友名字（例如：小明）", addChildConfirm:"加呢位小朋友", addChild:"＋ 加小朋友",
 removeChild:"移除", childAdded:"已加入小朋友檔案。",
-step1:"貼通告", step2:"核對資料", step3:"提醒清單",
-step1Title:"第一步：貼上通告文字",
-step1Sub:"將學校通告嘅文字貼喺下面，或者上載相片／PDF 跟住提示做。",
+step1:"影相／貼通告", step2:"核對資料", step3:"提醒清單",
+step1Title:"第一步：影相或貼上通告",
+step1Sub:"撳「影相」影低通告，就會自動辨識並整理；相片只喺你部裝置處理，唔會上傳。亦可以揀相／PDF，或者貼文字。",
 pasteLabel:"通告文字", pastePh:"喺度貼上通告全文……",
 uploadLabel:"上載相片或 PDF", sampleBtn:"試吓範例通告",
 ocrTitle:"相片／PDF 點處理？",
@@ -456,7 +473,7 @@ privacyText:"呢個工具完全喺你部裝置運行：通告文字唔會上傳�
 clearAll:"一鍵清除全部資料",
 clearConfirm:"真係要清除全部資料？所有小朋友檔案同已儲存通告都會冇晒，冇得復原。",
 cleared:"全部資料已清除。",
-footerNote:"通告日程一站通 v2.0.0 · 本機處理 · 真離線可用 · 結果請以學校通告原文為準",
+footerNote:"通告日程一站通 v2.0.1 · 本機處理 · 真離線可用 · 結果請以學校通告原文為準",
 freeText:"免費", dateTbd:"日期待定", forChild:"小朋友",
 readUnsupported:"呢個瀏覽器唔支援朗讀功能。",
 dateWord:"日期", locationWord:"地點", contactWord:"聯絡", notesWord:"備註",
@@ -530,6 +547,15 @@ icsAllSkip:"（{n} 張通告冇日期，已跳過）", icsAllNone:"未有有日�
 otherDates:"其他重要日期", otherDatesSub:"通告入面除活動日同回條期限之外嘅日期，會入家長日曆。唔啱就撳刪除。",
 otherDatesNone:"冇抽到其他日期。", removeBtn:"刪除",
 ocrGoBtn:"📷 影相辨識並整理",
+cameraBtn:"📷 影相", pickBtn:"🖼 揀相／PDF",
+ocrStageDownload:"下載辨識引擎中（首次需要網絡）… {p}%",
+ocrStageRecognize:"辨識通告文字中… {p}%",
+ocrStagePrepare:"準備相片中…",
+ocrErrNoImg:"未揀相：請先撳上面「📷 影相」影低通告，或者「🖼 揀相／PDF」揀一張相。",
+ocrErrEngine:"辨識引擎下載唔到（可能冇網絡）。請連接網絡再試；或者用 iPhone 相機影相後長按文字複製，貼返下面。",
+ocrErrDecode:"呢張相解唔到（可能係 HEIC 格式）。請用 iPhone 相機影相後長按文字複製貼返下面，或者喺相簿分享時轉做 JPEG 再揀。",
+ocrErrNoText:"辨識唔到文字：相片可能太矇、太暗或反光。請喺光線充足地方影近啲、影正張通告再試，或者貼文字。",
+ocrCancelled:"已取消下載引擎。相片預覽保留喺下面，你可以隨時撳手動辨識掣，或者貼文字。",
 duplicateWarn:"提提你：已經有一張相同小朋友、標題同日期嘅通告，可能係重複。已經照儲存，你可以喺下面刪走多餘嗰張。",
 copySummaryBtn:"複製摘要畀家人", copyDone:"摘要已複製，貼去 WhatsApp 或訊息畀家人就得。", copyFail:"複製唔成功，請長按下面摘要手動複製。",
 shareTitle:"通告摘要", overdueReply:"未交回條：{t}（期限 {d}）", overdueFee:"未繳費用：{t} {f}（期限 {d}）",
@@ -549,9 +575,9 @@ contrast:"高对比", reduceMotion:"减少动画",
 childLabel:"哪位小朋友？", childSub:"选好小朋友，之后的通告会用他的颜色记录，不会混淆。",
 childNamePh:"小朋友名字（例如：小明）", addChildConfirm:"加入这位小朋友", addChild:"＋ 加小朋友",
 removeChild:"移除", childAdded:"已加入小朋友档案。",
-step1:"贴通告", step2:"核对资料", step3:"提醒清单",
-step1Title:"第一步：贴上通告文字",
-step1Sub:"把学校通告的文字贴在下面，或者上传照片／PDF 跟着提示做。",
+step1:"拍照／贴通告", step2:"核对资料", step3:"提醒清单",
+step1Title:"第一步：拍照或贴上通告",
+step1Sub:"按「拍照」拍下通告，就会自动辨识并整理；照片只在你的装置处理，不会上传。也可以选照片／PDF，或者贴文字。",
 pasteLabel:"通告文字", pastePh:"在这里贴上通告全文……",
 uploadLabel:"上传照片或 PDF", sampleBtn:"试试范例通告",
 ocrTitle:"照片／PDF 怎么处理？",
@@ -595,7 +621,7 @@ privacyText:"这个工具完全在你的装置运行：通告文字不会上传�
 clearAll:"一键清除全部资料",
 clearConfirm:"真的要清除全部资料？所有小朋友档案和已储存通告都会消失，不能复原。",
 cleared:"全部资料已清除。",
-footerNote:"通告日程一站通 v2.0.0 · 本机处理 · 真离线可用 · 结果请以学校通告原文为准",
+footerNote:"通告日程一站通 v2.0.1 · 本机处理 · 真离线可用 · 结果请以学校通告原文为准",
 freeText:"免费", dateTbd:"日期待定", forChild:"小朋友",
 readUnsupported:"这个浏览器不支持朗读功能。",
 dateWord:"日期", locationWord:"地点", contactWord:"联络", notesWord:"备注",
@@ -669,6 +695,15 @@ icsAllSkip:"（{n} 张通告没有日期，已跳过）", icsAllNone:"未有有�
 otherDates:"其他重要日期", otherDatesSub:"通告里面除活动日和回条期限之外的日期，会入家长日历。不对就按删除。",
 otherDatesNone:"没有抽到其他日期。", removeBtn:"删除",
 ocrGoBtn:"📷 拍照辨识并整理",
+cameraBtn:"📷 拍照", pickBtn:"🖼 选照片／PDF",
+ocrStageDownload:"下载辨识引擎中（首次需要网络）… {p}%",
+ocrStageRecognize:"辨识通告文字中… {p}%",
+ocrStagePrepare:"准备照片中…",
+ocrErrNoImg:"未选照片：请先按上面「📷 拍照」拍下通告，或者「🖼 选照片／PDF」选一张照片。",
+ocrErrEngine:"辨识引擎下载不到（可能没有网络）。请连接网络再试；或者用 iPhone 相机拍照后长按文字复制，贴回下面。",
+ocrErrDecode:"这张照片解不到（可能是 HEIC 格式）。请用 iPhone 相机拍照后长按文字复制贴回下面，或者在相簿分享时转做 JPEG 再选。",
+ocrErrNoText:"辨识不到文字：照片可能太模糊、太暗或反光。请在光线充足地方拍近一点、拍正整张通告再试，或者贴文字。",
+ocrCancelled:"已取消下载引擎。照片预览保留在下面，你可以随时按手动辨识按钮，或者贴文字。",
 duplicateWarn:"提醒你：已经有一张相同小朋友、标题和日期的通告，可能是重复。已经照样储存，你可以在下面删走多余那张。",
 copySummaryBtn:"复制摘要给家人", copyDone:"摘要已复制，贴去 WhatsApp 或讯息给家人就可以。", copyFail:"复制不成功，请长按下面摘要手动复制。",
 shareTitle:"通告摘要", overdueReply:"未交回条：{t}（期限 {d}）", overdueFee:"未缴费用：{t} {f}（期限 {d}）",
@@ -688,9 +723,9 @@ contrast:"High contrast", reduceMotion:"Reduce motion",
 childLabel:"Which child?", childSub:"Pick a child and notices will be colour-tagged for them, so nothing gets mixed up.",
 childNamePh:"Child's name (e.g. Ming)", addChildConfirm:"Add this child", addChild:"+ Add child",
 removeChild:"Remove", childAdded:"Child profile added.",
-step1:"Paste notice", step2:"Check details", step3:"Reminder list",
-step1Title:"Step 1: Paste the notice text",
-step1Sub:"Paste the school notice below, or upload a photo / PDF and follow the guidance.",
+step1:"Photo / paste", step2:"Check details", step3:"Reminder list",
+step1Title:"Step 1: Snap a photo or paste the notice",
+step1Sub:"Tap Take photo and the notice is recognised and organised automatically. Photos are processed only on your device and never uploaded. You can also pick a photo / PDF, or paste text.",
 pasteLabel:"Notice text", pastePh:"Paste the full notice here…",
 uploadLabel:"Upload photo or PDF", sampleBtn:"Try a sample notice",
 ocrTitle:"What about photos / PDFs?",
@@ -734,7 +769,7 @@ privacyText:"This tool runs entirely on your device: notice text is never upload
 clearAll:"Clear all data",
 clearConfirm:"Really clear all data? All child profiles and saved notices will be gone and cannot be recovered.",
 cleared:"All data cleared.",
-footerNote:"Notice Calendar Hub v2.0.0 · On-device · Works truly offline · Always trust the original school notice",
+footerNote:"Notice Calendar Hub v2.0.1 · On-device · Works truly offline · Always trust the original school notice",
 freeText:"Free", dateTbd:"Date to be confirmed", forChild:"Child",
 readUnsupported:"This browser does not support read-aloud.",
 dateWord:"Date", locationWord:"Location", contactWord:"Contact", notesWord:"Notes",
@@ -808,6 +843,15 @@ icsAllSkip:" ({n} notice(s) had no date and were skipped)", icsAllNone:"No dated
 otherDates:"Other key dates", otherDatesSub:"Dates in the notice besides the activity day and reply deadline. They go into the parent calendar — delete any that are wrong.",
 otherDatesNone:"No other dates found.", removeBtn:"Delete",
 ocrGoBtn:"📷 Scan photo & organise",
+cameraBtn:"📷 Take photo", pickBtn:"🖼 Pick photo / PDF",
+ocrStageDownload:"Downloading recognition engine (network needed first time)… {p}%",
+ocrStageRecognize:"Recognising notice text… {p}%",
+ocrStagePrepare:"Preparing photo…",
+ocrErrNoImg:"No photo yet: tap Take photo above to snap the notice, or Pick photo / PDF to choose one.",
+ocrErrEngine:"Could not download the recognition engine (maybe no network). Reconnect and try again, or copy text with your iPhone camera Live Text and paste it below.",
+ocrErrDecode:"This photo could not be decoded (it may be HEIC). Copy the text with iPhone camera Live Text and paste it below, or share it as JPEG from Photos and pick it again.",
+ocrErrNoText:"No text recognised: the photo may be blurry, dark or reflective. Retake it closer, straight-on and in good light, or paste the text.",
+ocrCancelled:"Engine download cancelled. Your photo preview stays below — use the manual recognition button any time, or paste text.",
 duplicateWarn:"Heads up: a notice for the same child with the same title and date already exists — this may be a duplicate. It has been saved anyway; you can delete the extra one below.",
 copySummaryBtn:"Copy summary for family", copyDone:"Summary copied — paste it into WhatsApp or a message for your family.", copyFail:"Copy failed. Please long-press the summary below to copy it manually.",
 shareTitle:"Notice summary", overdueReply:"Reply slip not returned: {t} (due {d})", overdueFee:"Fee not paid: {t} {f} (due {d})",
@@ -1228,7 +1272,7 @@ lines.push("END:VEVENT");
 return lines;
 }
 function buildICSAll(records,stamp){
-var lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//NoticeCalendarHub//v2.0.0//ZH","CALSCALE:GREGORIAN"];
+var lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//NoticeCalendarHub//v2.0.1//ZH","CALSCALE:GREGORIAN"];
 var count=0,skipped=0;
 (records||[]).forEach(function(r){
 var ev=[];
@@ -1268,7 +1312,7 @@ var state={
   children:lsGet(LS.children,[]),
   activeChild:lsGet(LS.activeChild,""),
   records:lsGet(LS.records,[]),
-  current:null, currentId:null, imgBitmap:null, imgFile:null, pdfFile:null, speaking:false
+  current:null, currentId:null, imgBitmap:null, imgFile:null, pdfFile:null, speaking:false, ocrBusy:false, ocrConfirmed:false
 };
 if(!I18N[state.lang]) state.lang="zh-Hant";
 function t(k){return (I18N[state.lang]&&I18N[state.lang][k])||I18N["zh-Hant"][k]||k;}
@@ -1535,25 +1579,114 @@ function loadScript(src){
     document.head.appendChild(s);
   });
 }
+function ocrShowMsg(text,scroll){
+  var el=$("ocrMsg"); el.textContent=text||"";
+  el.classList.toggle("show",!!text);
+  if(text&&scroll!==false) el.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function ocrSetProgress(pct){
+  var wrap=$("ocrProgress"),bar=$("ocrProgressBar");
+  if(pct===null){ wrap.classList.remove("show"); bar.style.width="0"; wrap.setAttribute("aria-valuenow","0"); return; }
+  var p=Math.max(0,Math.min(100,Math.round(pct)));
+  wrap.classList.add("show"); bar.style.width=p+"%"; wrap.setAttribute("aria-valuenow",String(p));
+}
+function ocrSetBusy(busy){
+  state.ocrBusy=busy;
+  ["cameraBtn","pickBtn","ocrGoBtn","ocrLibBtn","pdfTextBtn","ocrTryBtn"].forEach(function(id){
+    var el=$(id); if(el) el.disabled=busy;
+  });
+  if(!busy) ocrSetProgress(null);
+}
+/* 相片前處理：解碼（處理 EXIF 方向）→縮到最長邊約2000px→JPEG，解唔到拋 decode 錯誤 */
+function preparePhoto(file){
+  function decode(){
+    if(window.createImageBitmap){
+      return createImageBitmap(file,{imageOrientation:"from-image"}).catch(function(){ return createImageBitmap(file); });
+    }
+    return Promise.reject(new Error("decode"));
+  }
+  return decode().catch(function(){
+    return new Promise(function(resolve,reject){
+      var url=URL.createObjectURL(file), img=new Image();
+      img.onload=function(){ URL.revokeObjectURL(url); resolve(img); };
+      img.onerror=function(){ URL.revokeObjectURL(url); reject(new Error("decode")); };
+      img.src=url;
+    });
+  }).then(function(src){
+    var w=src.width||src.naturalWidth, h=src.height||src.naturalHeight;
+    if(!w||!h) throw new Error("decode");
+    state.imgBitmap=src;
+    var scale=Math.min(1,2000/Math.max(w,h));
+    var cw=Math.max(1,Math.round(w*scale)), ch=Math.max(1,Math.round(h*scale));
+    var canvas=document.createElement("canvas"); canvas.width=cw; canvas.height=ch;
+    var ctx=canvas.getContext("2d");
+    ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,cw,ch);
+    ctx.drawImage(src,0,0,cw,ch);
+    return new Promise(function(resolve,reject){
+      if(canvas.toBlob) canvas.toBlob(function(b){ b?resolve(b):reject(new Error("decode")); },"image/jpeg",0.9);
+      else{
+        try{
+          var data=canvas.toDataURL("image/jpeg",0.9).split(",")[1];
+          var bin=atob(data), arr=new Uint8Array(bin.length);
+          for(var i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+          resolve(new Blob([arr],{type:"image/jpeg"}));
+        }catch(e){ reject(new Error("decode")); }
+      }
+    });
+  });
+}
 function runOcrLib(autoParse){
-  if(!state.imgFile){ $("ocrMsg").textContent=t("ocrNoImg"); return; }
-  if(!window.confirm(t("ocrLibConfirm"))) return;
-  $("ocrMsg").textContent=t("ocrLibLoading");
-  var ready=window.Tesseract?Promise.resolve():loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");
-  ready.then(function(){
-    return window.Tesseract.recognize(state.imgFile,"chi_tra+chi_sim+eng");
+  if(state.ocrBusy) return;
+  if(!state.imgFile){ ocrShowMsg(t("ocrErrNoImg")); return; }
+  if(!state.ocrConfirmed&&!window.Tesseract){
+    if(!window.confirm(t("ocrLibConfirm"))){ ocrShowMsg(t("ocrCancelled")); return; }
+    state.ocrConfirmed=true;
+  }
+  ocrSetBusy(true);
+  ocrShowMsg(t("ocrStagePrepare"),false);
+  ocrSetProgress(2);
+  var engineReady=window.Tesseract?Promise.resolve()
+    :loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js")
+      .catch(function(){ throw new Error("engine"); });
+  var prepared=preparePhoto(state.imgFile)
+    .catch(function(){ throw new Error("decode"); });
+  Promise.all([engineReady,prepared]).then(function(vals){
+    var blob=vals[1];
+    return window.Tesseract.recognize(blob,"chi_tra+chi_sim+eng",{
+      logger:function(m){
+        if(!m||typeof m.progress!=="number") return;
+        var pct=Math.round(m.progress*100);
+        if(/recogniz/i.test(m.status||"")){
+          ocrSetProgress(pct);
+          ocrShowMsg(t("ocrStageRecognize").replace("{p}",String(pct)),false);
+        }else{
+          ocrSetProgress(Math.min(pct,60));
+          ocrShowMsg(t("ocrStageDownload").replace("{p}",String(pct)),false);
+        }
+      }
+    });
   }).then(function(res){
     var text=(res&&res.data&&res.data.text||"").trim();
-    if(text){ $("noticeText").value=text; $("ocrMsg").textContent=t("ocrDone");
+    ocrSetBusy(false);
+    if(text&&text.replace(/\s/g,"").length>=4){
+      $("noticeText").value=text; ocrShowMsg(t("ocrDone"));
       if(autoParse){ state.current=parseNotice(text,todayLocalISO()); state.currentId=null; renderFields(state.current); showStep(2); }
-      else $("noticeText").focus(); }
-    else $("ocrMsg").textContent=t("ocrLibFail");
-  }).catch(function(){ $("ocrMsg").textContent=t("ocrLibFail"); });
+      else $("noticeText").focus();
+    }else ocrShowMsg(t("ocrErrNoText"));
+  }).catch(function(err){
+    ocrSetBusy(false);
+    var kind=err&&err.message;
+    if(kind==="decode") ocrShowMsg(t("ocrErrDecode"));
+    else if(kind==="engine") ocrShowMsg(t("ocrErrEngine"));
+    else ocrShowMsg(t("ocrErrNoText"));
+  });
 }
-function runPdfText(){
-  if(!state.pdfFile){ $("ocrMsg").textContent=t("pdfNoFile"); return; }
-  if(!window.confirm(t("pdfConfirm"))) return;
-  $("ocrMsg").textContent=t("pdfLoading");
+function runPdfText(autoParse){
+  if(state.ocrBusy) return;
+  if(!state.pdfFile){ ocrShowMsg(t("pdfNoFile")); return; }
+  if(!window.pdfjsLib&&!window.confirm(t("pdfConfirm"))){ ocrShowMsg(t("ocrCancelled")); return; }
+  ocrSetBusy(true);
+  ocrShowMsg(t("pdfLoading"),false); ocrSetProgress(20);
   var ready=window.pdfjsLib?Promise.resolve():loadScript("https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js");
   ready.then(function(){
     window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
@@ -1565,13 +1698,33 @@ function runPdfText(){
     var chain=Promise.resolve();
     for(var i=1;i<=pdf.numPages;i++)(function(n){
       chain=chain.then(function(){return pdf.getPage(n);}).then(function(page){return page.getTextContent();})
-        .then(function(tc){ pages.push(tc.items.map(function(it){return it.str;}).join(" ")); });
+        .then(function(tc){ pages.push(tc.items.map(function(it){return it.str;}).join(" ")); ocrSetProgress(20+Math.round(75*n/pdf.numPages)); });
     })(i);
     return chain.then(function(){return pages.join("\n\n").trim();});
   }).then(function(text){
-    if(text&&text.replace(/\s/g,"").length>=10){ $("noticeText").value=text; $("ocrMsg").textContent=t("pdfDone"); $("noticeText").focus(); }
-    else $("ocrMsg").textContent=t("pdfScanned");
-  }).catch(function(){ $("ocrMsg").textContent=t("pdfFail"); });
+    ocrSetBusy(false);
+    if(text&&text.replace(/\s/g,"").length>=10){
+      $("noticeText").value=text; ocrShowMsg(t("pdfDone"));
+      if(autoParse){ state.current=parseNotice(text,todayLocalISO()); state.currentId=null; renderFields(state.current); showStep(2); }
+      else $("noticeText").focus();
+    }
+    else ocrShowMsg(t("pdfScanned"));
+  }).catch(function(){ ocrSetBusy(false); ocrShowMsg(t("pdfFail")); });
+}
+function handlePickedFile(file){
+  if(!file) return;
+  if(file.type==="application/pdf"||/\.pdf$/i.test(file.name||"")){
+    state.pdfFile=file; state.imgFile=null;
+    $("imgPreview").style.display="none"; state.imgBitmap=null;
+    runPdfText(true);
+  }else if(/^image\//.test(file.type)||/\.(heic|heif|jpe?g|png|webp)$/i.test(file.name||"")){
+    state.imgFile=file; state.pdfFile=null;
+    var url=URL.createObjectURL(file);
+    var img=$("imgPreview"); img.src=url; img.style.display="block"; img.alt=file.name||"";
+    runOcrLib(true);
+  }else{
+    ocrShowMsg(t("ocrErrDecode"));
+  }
 }
 
 /* ===== 可選 AI Key（最多 5 個，只存裝置） ===== */
@@ -1855,36 +2008,23 @@ function init(){
     });
   });
 
-  $("fileInput").addEventListener("change",function(){
-    var file=this.files&&this.files[0]; if(!file) return;
-    if(file.type==="application/pdf"||/\.pdf$/i.test(file.name)){
-      state.pdfFile=file;
-      $("imgPreview").style.display="none"; state.imgBitmap=null;
-      $("ocrMsg").textContent=t("pdfMsg");
-    }else if(/^image\//.test(file.type)){
-      state.imgFile=file;
-      var url=URL.createObjectURL(file);
-      var img=$("imgPreview"); img.src=url; img.style.display="block";
-      img.alt=file.name;
-      if(window.createImageBitmap){
-        createImageBitmap(file).then(function(bm){state.imgBitmap=bm;}).catch(function(){state.imgBitmap=null;});
-      }
-      $("ocrMsg").textContent=t("imgMsg");
-    }
-  });
+  $("cameraBtn").addEventListener("click",function(){ $("cameraInput").click(); });
+  $("pickBtn").addEventListener("click",function(){ $("fileInput").click(); });
+  $("cameraInput").addEventListener("change",function(){ var f=this.files&&this.files[0]; this.value=""; handlePickedFile(f); });
+  $("fileInput").addEventListener("change",function(){ var f=this.files&&this.files[0]; this.value=""; handlePickedFile(f); });
   $("ocrTryBtn").addEventListener("click",function(){
     if(!("TextDetector" in window)){
-      $("ocrMsg").textContent=t("ocrNone"); return;
+      ocrShowMsg(t("ocrNone")); return;
     }
-    if(!state.imgBitmap){ $("ocrMsg").textContent=t("imgMsg"); return; }
+    if(!state.imgBitmap){ ocrShowMsg(t("ocrErrNoImg")); return; }
     try{
       var detector=new window.TextDetector();
       detector.detect(state.imgBitmap).then(function(blocks){
         var text=blocks.map(function(b){return b.rawValue;}).join("\n").trim();
-        if(text){ $("noticeText").value=text; $("ocrMsg").textContent=t("ocrDone"); }
-        else $("ocrMsg").textContent=t("ocrFail");
-      }).catch(function(){ $("ocrMsg").textContent=t("ocrFail"); });
-    }catch(e){ $("ocrMsg").textContent=t("ocrFail"); }
+        if(text){ $("noticeText").value=text; ocrShowMsg(t("ocrDone")); }
+        else ocrShowMsg(t("ocrErrNoText"));
+      }).catch(function(){ ocrShowMsg(t("ocrErrNoText")); });
+    }catch(e){ ocrShowMsg(t("ocrErrNoText")); }
   });
 
   $("parseBtn").addEventListener("click",function(){
@@ -1924,7 +2064,7 @@ function init(){
   });
   $("newBtn").addEventListener("click",function(){
     state.current=null; state.currentId=null;
-    $("noticeText").value=""; $("imgPreview").style.display="none"; $("ocrMsg").textContent="";
+    $("noticeText").value=""; $("imgPreview").style.display="none"; state.imgFile=null; state.pdfFile=null; ocrShowMsg("",false);
     showStep(1);
   });
   $("icsBtn").addEventListener("click",function(){
@@ -1977,7 +2117,7 @@ function init(){
       ta.select(); try{ document.execCommand("copy")?done():fail(); }catch(e){ fail(); } ta.remove();
     }
   });
-  $("pdfTextBtn").addEventListener("click",runPdfText);
+  $("pdfTextBtn").addEventListener("click",function(){ runPdfText(false); });
   $("aiOpenAdv").addEventListener("click",function(){
     state.mode="advanced"; lsSet(LS.mode,state.mode); applyMode();
     $("aiH").scrollIntoView({behavior:"smooth"});
@@ -2014,7 +2154,7 @@ function init(){
     download("school-notices.csv",buildCSV(state.records),"text/csv;charset=utf-8");
   });
   $("jsonBtn").addEventListener("click",function(){
-    download("school-notices-backup.json",JSON.stringify(stripSecrets({app:"school-notice-helper",version:"2.0.0",children:state.children,records:state.records}),null,2),"application/json;charset=utf-8");
+    download("school-notices-backup.json",JSON.stringify(stripSecrets({app:"school-notice-helper",version:"2.0.1",children:state.children,records:state.records}),null,2),"application/json;charset=utf-8");
   });
   $("clearBtn").addEventListener("click",function(){
     if(!window.confirm(t("clearConfirm"))) return;
@@ -2031,7 +2171,7 @@ document.addEventListener("DOMContentLoaded",init);
 <!-- update-check:start -->
 <script>
 (function(){try{
-var CUR="2.0.0",REPO="matthewksc1219/school-notice-helper",REMOTE=1;
+var CUR="2.0.1",REPO="matthewksc1219/school-notice-helper",REMOTE=1;
 var K="uc2_"+REPO.replace(/\W/g,"_");
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(K+k);localStorage.setItem(K+k,v)}catch(e){return null}}
 function lang(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/lang|locale|language/i.test(k)){var v=localStorage.getItem(k)||"";if(/en/i.test(v))return"en";if(/hans|zh-cn|sc/i.test(v))return"zh-Hans";if(/hant|zh/i.test(v))return"zh-Hant"}}}catch(e){}

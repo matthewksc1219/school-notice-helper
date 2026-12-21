@@ -248,7 +248,24 @@ check("分享摘要含標題/日期/費用/物品", share.includes("秋季旅行
 check("HTML有家長日曆面板", html.includes('id="calGrid"') && html.includes('id="icsAllBtn"'));
 check("HTML有一撳影相辨識並整理", html.includes('id="ocrGoBtn"'));
 check("HTML有複製摘要", html.includes('id="copySummaryBtn"'));
-check("版本 v2.0.0", html.includes('CUR="2.0.0"') && html.includes("v2.0.0"));
+check("版本 v2.0.1", html.includes('CUR="2.0.1"') && html.includes("v2.0.1"));
+console.log("\n[9] v2.0.1 影相主流程修復");
+check("影相大掣存在", html.includes('id="cameraBtn"') && html.includes('capture-big'));
+check("相機 input capture=environment", /id="cameraInput"[^>]*accept="image\/\*"[^>]*capture="environment"/.test(html));
+check("揀相/PDF 大掣+input", html.includes('id="pickBtn"') && /id="fileInput"[^>]*accept="image\/\*,\.pdf/.test(html));
+check("file input 唔用 hidden/display:none", !/id="(cameraInput|fileInput)"[^>]*\shidden/.test(html) && html.includes("visually-hidden"));
+check("揀相後自動 OCR+整理", html.includes("handlePickedFile") && html.includes("runOcrLib(true)"));
+check("PDF 揀完自動抽字整理", html.includes("runPdfText(true)"));
+check("相片前處理縮圖2000+JPEG", html.includes("preparePhoto") && html.includes("2000/Math.max") && html.includes('"image/jpeg"'));
+check("EXIF 方向處理", html.includes('imageOrientation:"from-image"'));
+check("OCR 進度 logger+進度條", html.includes("logger:function") && html.includes('id="ocrProgress"') && html.includes("ocrStageRecognize"));
+check("OCR 忙碌停用掣防重複", html.includes("ocrSetBusy") && html.includes("state.ocrBusy"));
+check("錯誤分原因三語 key 齊", ["ocrErrNoImg","ocrErrEngine","ocrErrDecode","ocrErrNoText","ocrCancelled","cameraBtn","pickBtn"].every(k=>(html.match(new RegExp(k+":","g"))||[]).length>=3));
+check("大字訊息+scrollIntoView+aria-live", html.includes("ocr-msg") && html.includes("scrollIntoView") && /id="ocrMsg"[^>]*aria-live/.test(html));
+const vj=JSON.parse(fs.readFileSync(path.join(__dirname,"..","version.json"),"utf8"));
+eq("version.json 2.0.1", vj.version, "2.0.1");
+check("runOcrLib 只定義一次（防重複覆蓋）", (html.match(/function runOcrLib/g)||[]).length===1);
+check("SW cache 已 bump v201", sw.includes("notice-calendar-hub-v201"));
 
 console.log("\n==============================");
 console.log("通過 " + pass + " 項，失敗 " + fail + " 項");
